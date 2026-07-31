@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7c3aed">
   <title>Ohaha 工作台</title>
+  <link rel="manifest" href="/ohaha-workbench/manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Ohaha工作台">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%237c3aed' rx='20' width='100' height='100'/><text x='50' y='68' text-anchor='middle' font-size='50' fill='white'>⚡</text></svg>">
-  <link rel="manifest" href="/manifest.json">
   <style>
     :root {
       --p50:#faf5ff;--p100:#f3e8ff;--p200:#e9d5ff;--p300:#d8b4fe;--p400:#c084fc;
@@ -1387,30 +1387,6 @@ async function openPodcastPlayer(xiaoyuzhouUrl, feiyanUrl, podcastName, podcastD
 }
 
 
-// ============ Service Worker 注册 ============
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').then(reg => {
-      console.log('SW registered:', reg.scope);
-      
-      // 监听 SW 更新
-      reg.addEventListener('updatefound', () => {
-        const newWorker = reg.installing;
-        newWorker.addEventListener('statechange', () => {
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            // 新版本可用，提示用户刷新
-            const toast = document.createElement('div');
-            toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--p700);color:#fff;padding:12px 24px;border-radius:30px;font-size:14px;font-weight:600;z-index:9999;box-shadow:0 8px 24px rgba(124,58,237,0.4);cursor:pointer;animation:slideUp 0.3s ease';
-            toast.textContent = '🔄 有新版本可用，点击刷新';
-            toast.onclick = () => { newWorker.postMessage({action:'skipWaiting'}); window.location.reload(); };
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 8000);
-          }
-        });
-      });
-    }).catch(err => console.log('SW registration failed:', err));
-  });
-}
 
 // ============ 每日更新提示 ============
 (function checkDailyUpdate() {
