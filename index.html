@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#7c3aed">
+  <title>Ohaha 工作台</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ohaha工作台">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%237c3aed' rx='20' width='100' height='100'/><text x='50' y='68' text-anchor='middle' font-size='50' fill='white'>⚡</text></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    :root {
+      --p50:#faf5ff;--p100:#f3e8ff;--p200:#e9d5ff;--p300:#d8b4fe;--p400:#c084fc;
+      --p500:#a855f7;--p600:#9333ea;--p700:#7c3aed;--p800:#6d28d9;--p900:#581c87;--p950:#3b0764;
+      --white:#fff;--g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;
+      --g400:#9ca3af;--g500:#6b7280;--g600:#4b5563;--g700:#374151;--g800:#1f2937;--g900:#111827;
+      --green:#22c55e;--amber:#f59e0b;--red:#ef4444;--blue:#3b82f6;
+      --header-h:56px;--r-sm:8px;--r-md:12px;--r-lg:16px;
+      --shadow:0 1px 3px rgba(0,0,0,0.06);--shadow-md:0 4px 6px -1px rgba(0,0,0,0.07);
+      --t:0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;background:var(--g50);color:var(--g800);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+
+    .topbar{position:fixed;top:0;left:0;right:0;height:var(--header-h);background:linear-gradient(135deg,var(--p700),var(--p600));color:#fff;z-index:200;display:flex;align-items:center;padding:0 16px;gap:10px;box-shadow:0 2px 8px rgba(124,58,237,0.3)}
+    .topbar .logo{font-size:20px}
+    .topbar .brand{font-size:17px;font-weight:700;letter-spacing:-0.3px}
+    .topbar .date-badge{margin-left:auto;font-size:12px;background:rgba(255,255,255,0.18);padding:4px 10px;border-radius:20px}
+    .topbar .menu-btn{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:4px 6px;display:none}
+
+    .layout{display:flex;padding-top:var(--header-h);min-height:100vh;min-height:100dvh}
+
+    .sidebar{width:250px;min-width:250px;background:linear-gradient(180deg,var(--p950) 0%,var(--p900) 30%,var(--p800) 100%);color:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:transform var(--t);z-index:100}
+    .sidebar::before{content:'';position:absolute;top:-60px;right:-60px;width:160px;height:160px;background:radial-gradient(circle,rgba(168,85,247,0.25) 0%,transparent 70%);border-radius:50%}
+    .sidebar::after{content:'';position:absolute;bottom:-40px;left:-40px;width:120px;height:120px;background:radial-gradient(circle,rgba(192,132,252,0.15) 0%,transparent 70%);border-radius:50%}
+    .sidebar-header{padding:20px 16px 12px;position:relative;z-index:1}
+    .sidebar-logo{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+    .sidebar-logo .icon-box{width:38px;height:38px;background:rgba(255,255,255,0.15);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:20px}
+    .sidebar-logo .name{font-size:19px;font-weight:800;letter-spacing:-0.5px}
+    .sidebar-date{font-size:12px;color:var(--p300);padding-left:48px}
+    .sidebar-motto{font-size:11px;color:var(--p400);padding-left:48px;margin-top:2px}
+    .sidebar-nav{flex:1;overflow-y:auto;padding:4px 10px;position:relative;z-index:1}
+    .sidebar-nav::-webkit-scrollbar{width:3px}
+    .sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:10px}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:3px;border-radius:var(--r-md);cursor:pointer;transition:all var(--t);font-size:14px;font-weight:500;color:rgba(255,255,255,0.7);position:relative}
+    .nav-item:hover{background:rgba(255,255,255,0.08);color:#fff}
+    .nav-item.active{background:rgba(255,255,255,0.15);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+    .nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:22px;background:var(--p300);border-radius:0 4px 4px 0}
+    .nav-icon{font-size:20px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-sm);background:rgba(255,255,255,0.07);flex-shrink:0}
+    .nav-item.active .nav-icon{background:rgba(255,255,255,0.16)}
+    .nav-label{flex:1;line-height:1.3}
+    .nav-check{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;transition:all var(--t)}
+    .nav-check.done{background:var(--green);border-color:var(--green);color:#fff}
+    .sidebar-footer{padding:14px 16px;position:relative;z-index:1;border-top:1px solid rgba(255,255,255,0.08)}
+    .progress-row{font-size:12px;color:var(--p300);margin-bottom:8px;display:flex;justify-content:space-between}
+    .progress-bar{height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--p400),var(--p300));border-radius:2px;transition:width 0.5s ease}
+
+    .main-area{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--g50)}
+    .content-header{padding:20px 24px 12px;flex-shrink:0;background:#fff;border-bottom:1px solid var(--g100)}
+    .content-header h1{font-size:22px;font-weight:700;color:var(--g900)}
+    .content-header .desc{font-size:13px;color:var(--g500);margin-top:3px}
+    .btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:var(--r-sm);font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all var(--t)}
+    .btn:active{transform:scale(0.97)}
+    .btn-done{background:var(--green);color:#fff}.btn-done:hover{background:#16a34a}
+    .btn-done.undo{background:var(--g400);color:#fff}.btn-done.undo:hover{background:var(--g500)}
+    .btn-refresh{background:#fff;color:var(--p600);border:1.5px solid var(--p200)}.btn-refresh:hover{background:var(--p50)}
+    .content-body{flex:1;overflow-y:auto;padding:16px 24px 24px;-webkit-overflow-scrolling:touch}
+    .content-body::-webkit-scrollbar{width:4px}.content-body::-webkit-scrollbar-thumb{background:var(--g300);border-radius:10px}
+
+    .card{background:#fff;border-radius:var(--r-lg);padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow);border:1px solid var(--g100);transition:all var(--t)}
+    .card:hover{box-shadow:var(--shadow-md);border-color:var(--p100)}
+    .card.done{opacity:0.55}.card.done .card-title{text-decoration:line-through;color:var(--g400)}
+    .card-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+    .card-left{display:flex;align-items:center;gap:10px}
+    .card-icon{width:38px;height:38px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+    .card-icon.p{background:var(--p100)}.card-icon.g{background:#dcfce7}.card-icon.a{background:#fef3c7}.card-icon.b{background:#dbeafe}.card-icon.r{background:#fee2e2}
+    .card-title{font-size:15px;font-weight:600;color:var(--g900)}.card-sub{font-size:12px;color:var(--g400)}
+    .card-check{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--g300);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all var(--t);font-size:13px;color:transparent}
+    .card-check:hover{border-color:var(--green)}.card-check.checked{background:var(--green);border-color:var(--green);color:#fff}
+    .card-content{font-size:14px;color:var(--g600);line-height:1.7}
+    .card-content ul{list-style:none;padding:0}.card-content ul li{padding:5px 0;padding-left:18px;position:relative}
+    .card-content ul li::before{content:'•';position:absolute;left:3px;color:var(--p500);font-weight:bold}
+    .highlight{background:var(--p50);border-left:3px solid var(--p500);padding:12px 14px;border-radius:0 var(--r-sm) var(--r-sm) 0;margin:10px 0;font-size:13px;color:var(--p800)}
+    .practice-box{background:linear-gradient(135deg,var(--p50),#fff);border:1.5px dashed var(--p200);border-radius:var(--r-md);padding:14px;margin:10px 0}
+    .practice-box .en{font-size:18px;font-weight:600;color:var(--p700);margin-bottom:3px}
+    .practice-box .ph{font-size:12px;color:var(--p400);margin-bottom:4px}
+    .practice-box .zh{font-size:13px;color:var(--g500)}
+
+    .audio-row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+    .audio-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;border:none;cursor:pointer;transition:all var(--t)}
+    .audio-btn.play{background:var(--p600);color:#fff}.audio-btn.play:hover{background:var(--p700)}
+    .audio-btn.play.playing{background:var(--amber);animation:pulse 1.2s infinite}
+    .audio-btn.slow{background:var(--p100);color:var(--p700)}.audio-btn.slow:hover{background:var(--p200)}
+    .audio-btn.stop{background:var(--g100);color:var(--g600)}.audio-btn.stop:hover{background:var(--g200)}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.7}}
+
+    .video-embed{border-radius:var(--r-md);overflow:hidden;margin:10px 0;background:#000;position:relative;aspect-ratio:16/9}
+    .video-embed iframe{width:100%;height:100%;border:none}
+    .video-embed .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,var(--p800),var(--p900));cursor:pointer}
+    .video-embed .placeholder .play-icon{font-size:48px;margin-bottom:8px}
+    .video-embed .placeholder .play-text{font-size:13px;opacity:0.8;text-align:center;padding:0 10px}
+
+    .news-item{padding:12px 0;border-bottom:1px solid var(--g100)}.news-item:last-child{border-bottom:none}
+    .news-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-right:6px}
+    .news-tag.pol{background:#dbeafe;color:#1d4ed8}.news-tag.fin{background:#fef3c7;color:#b45309}
+    .news-tag.tec{background:#dcfce7;color:#15803d}.news-tag.wld{background:#f3e8ff;color:#7c3aed}
+    .news-title{font-size:14px;font-weight:600;color:var(--g800);margin:4px 0}
+    .news-desc{font-size:13px;color:var(--g500);line-height:1.6;margin:4px 0}
+    .news-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--p600);text-decoration:none;margin-top:4px;font-weight:500}
+    .news-link:hover{color:var(--p800);text-decoration:underline}
+    .news-link::after{content:'↗';font-size:11px}
+
+    .video-card{background:var(--g50);border-radius:var(--r-md);padding:12px;margin:8px 0}
+    .video-card .vt{font-size:14px;font-weight:600;color:var(--g800)}.video-card .vd{font-size:12px;color:var(--g500);margin-top:3px}
+    .tag-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+    .tag{font-size:11px;padding:2px 10px;border-radius:20px;background:var(--p100);color:var(--p700);font-weight:500}
+
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:90}.overlay.show{display:block}
+
+    /* ===== 平板端 (769px - 1100px) ===== */
+    @media(min-width:769px) and (max-width:1100px){
+      .sidebar{width:200px;min-width:200px}
+      .nav-item{font-size:13px;padding:10px 12px;gap:8px}
+      .nav-icon{font-size:18px;width:28px;height:28px}
+      .sidebar-header{padding:16px 12px 10px}
+      .sidebar-logo .name{font-size:17px}
+      .sidebar-logo .icon-box{width:32px;height:32px;font-size:17px}
+      .sidebar-date{padding-left:42px;font-size:11px}
+      .sidebar-motto{padding-left:42px;font-size:10px}
+      .content-header{padding:16px 18px 10px}
+      .content-header h1{font-size:20px}
+      .content-body{padding:14px 18px 20px}
+      .card{padding:16px 18px}
+    }
+
+    /* ===== 手机端 (≤768px) ===== */
+    @media(max-width:768px){
+      /* 顶栏 */
+      .topbar .menu-btn{display:flex}
+      .topbar .brand{font-size:16px}
+      .topbar .date-badge{font-size:11px;padding:3px 8px}
+      .topbar{padding:0 12px}
+
+      /* 侧边栏 — 抽屉式 */
+      .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);padding-top:var(--header-h);z-index:150;width:260px;min-width:260px;box-shadow:4px 0 20px rgba(0,0,0,0.3)}
+      .sidebar.open{transform:translateX(0)}
+      .sidebar-header{padding:16px 14px 10px}
+      .sidebar-nav{padding:4px 8px}
+      .nav-item{padding:11px 12px;font-size:14px;gap:8px}
+      .nav-icon{font-size:18px;width:28px;height:28px}
+      .sidebar-footer{padding:12px 14px}
+
+      /* 主区域 */
+      .main-area{width:100%}
+      .content-header{padding:14px 14px 10px}
+      .content-header h1{font-size:19px}
+      .content-header .desc{font-size:12px}
+      .btn{font-size:12px;padding:7px 14px}
+      .btn-row{gap:6px}
+      .content-body{padding:10px 12px 20px}
+
+      /* 卡片 */
+      .card{padding:14px;border-radius:var(--r-md);margin-bottom:10px}
+      .card-title{font-size:14px}
+      .card-sub{font-size:11px}
+      .card-content{font-size:13px;line-height:1.6}
+      .card-icon{width:34px;height:34px;font-size:18px}
+      .card-check{width:26px;height:26px;border-width:2px;font-size:12px}
+
+      /* 视频 */
+      .video-embed{aspect-ratio:4/3}
+
+      /* 弹窗 */
+      .modal-inner{width:94% !important;max-width:400px !important;padding:16px !important;border-radius:var(--r-md) !important;max-height:80vh !important}
+
+      /* 播客按钮 */
+      .podcast-btns{flex-direction:column;gap:6px}
+      .podcast-btns a{justify-content:center;font-size:12px;padding:10px 16px}
+
+      /* 会计表单 */
+      .acct-form-row{flex-direction:column;gap:6px}
+      .acct-cat-grid{grid-template-columns:repeat(3,1fr)}
+
+      /* 新闻 */
+      .news-title{font-size:13px}
+      .news-desc{font-size:12px}
+
+      /* 考试 */
+      .quiz-box{font-size:13px}
+      .quiz-box .answer-btn{padding:6px 12px;font-size:12px}
+    }
+
+    /* ===== 小屏手机 (≤400px) ===== */
+    @media(max-width:400px){
+      .content-header h1{font-size:17px}
+      .card{padding:12px;margin-bottom:8px}
+      .card-title{font-size:13px}
+      .card-content{font-size:12px}
+      .btn{font-size:11px;padding:6px 12px}
+      .highlight{padding:10px 12px;font-size:12px}
+      .practice-box{padding:10px 12px}
+      .practice-box .en{font-size:16px}
+      .acct-cat-grid{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="菜单">☰</button>
+  <span class="logo">⚡</span>
+  <span class="brand">Ohaha 工作台</span>
+  <span class="date-badge" id="topDate"></span>
+</header>
+
+<div class="layout">
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"><div class="icon-box">⚡</div><span class="name">Ohaha</span></div>
+      <div class="sidebar-date" id="sideDate"></div>
+      <div class="sidebar-motto">每天进步一点点 ✨</div>
+    </div>
+    <nav class="sidebar-nav" id="sideNav"></nav>
+    <div class="sidebar-footer">
+      <div class="progress-row"><span>今日进度</span><span id="progressText">0/7</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <div class="content-header">
+      <h1 id="pageTitle">每日英语口语练习</h1>
+      <p class="desc" id="pageDesc">每天开口说英语，积累地道表达</p>
+      <div class="btn-row">
+        <button class="btn btn-done" id="doneBtn">✅ 标记完成</button>
+        <button class="btn btn-refresh" id="refreshBtn">🔄 刷新内容</button>
+      </div>
+    </div>
+    <div class="content-body" id="contentArea"></div>
+  </main>
+</div>
+
+<script>
+// ============ 全局状态 ============
+const today = new Date();
+const dateStr = today.getFullYear()+'年'+(today.getMonth()+1)+'月'+today.getDate()+'日';
+const weekdays = ['日','一','二','三','四','五','六'];
+const weekdayStr = '星期'+weekdays[today.getDay()];
+const weekNum_total = Math.ceil((today.getDate()) / 7);
+const phaseLabel = weekNum_total <= 1 ? '🌱 月初' : weekNum_total <= 3 ? '🌿 月半' : '🍂 月末';
+document.getElementById('topDate').textContent = dateStr + ' ' + weekdayStr;
+document.getElementById('sideDate').innerHTML = dateStr + '<br><span style="font-size:10px;color:var(--p400)">' + weekdayStr + ' · ' + phaseLabel + '</span>';
+
+const STORAGE_KEY = 'ohaha_v4_'+today.toISOString().slice(0,10);
+let taskState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+let currentIdx = 0;
+
+// ============ 语音引擎 ============
+function speak(text, rate=1) {
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = rate; u.pitch = 1;
+  const voices = speechSynthesis.getVoices();
+  const v = voices.find(x=>x.lang.startsWith('en-US')&&x.name.includes('Female'))||
+            voices.find(x=>x.lang.startsWith('en-US'))||
+            voices.find(x=>x.lang.startsWith('en'));
+  if(v) u.voice = v;
+  speechSynthesis.speak(u);
+  return u;
+}
+speechSynthesis.getVoices();
+speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+
+function playPhrase(text, btn) {
+  stopSpeech();
+  if(btn){btn.classList.add('playing');btn.textContent=btn.dataset.label||'🔊 播放中...';}
+  const u = speak(text,1);
+  u.onend = () => {if(btn){btn.classList.remove('playing');btn.textContent=btn.dataset.orig;}};
+}
+function playPhraseSlow(text, btn) {
+  stopSpeech();
+  if(btn){btn.classList.add('playing');btn.textContent=btn.dataset.label||'🐢 播放中...';}
+  const u = speak(text,0.55);
+  u.onend = () => {if(btn){btn.classList.remove('playing');btn.textContent=btn.dataset.orig;}};
+}
+function stopSpeech() {
+  window.speechSynthesis.cancel();
+  document.querySelectorAll('.audio-btn.playing').forEach(b=>{
+    b.classList.remove('playing');b.textContent=b.dataset.orig;
+  });
+}
+
+// ============ 任务 ============
+const tasks = [
+  {id:'speaking',icon:'🗣️',title:'每日英语口语练习',desc:'每天开口说英语，积累地道表达'},
+  {id:'listening',icon:'🎧',title:'每日英语听力练习',desc:'磨耳朵练听力，沉浸式英语输入'},
+  {id:'improv',icon:'🎹',title:'每日即兴伴奏练习',desc:'钢琴即兴伴奏技巧每日一练'},
+  {id:'video',icon:'🎬',title:'每日视频剪辑练习 & 灵感',desc:'剪辑技巧练习 + 创作灵感来源'},
+  {id:'news',icon:'📰',title:'每日时政热点 & 财经新闻',desc:'了解今日要闻，掌握财经动态'},
+  {id:'gdexam',icon:'📝',title:'每日广东省考练习',desc:'行测申论每日一练，稳步上岸'},
+  {id:'accounting',icon:'💰',title:'记账小达人',desc:'每日收支记录，理财从记账开始'}
+];
+
+// ============ 口语 ============
+// ============ 口语系统课程 ============
+// 7天一个循环，每天一个主题，循序渐进
+const speakingCourse = [
+  {
+    day:1, phase:"🎯 阶段一：发音基础", title:"音标与发音练习",
+    topic:"元音与辅音基础", tip:"从最基础的音标开始，确保每个音的发音准确。口腔肌肉需要训练，就像健身一样。",
+    phrases:[
+      {en:"The quick brown fox jumps over the lazy dog.",zh:"那只敏捷的棕色狐狸跳过了懒狗。（全字母句）",ph:"/ðə kwɪk braʊn fɒks dʒʌmps ˈoʊvər ðə leɪzi dɒɡ/"},
+      {en:"She sells seashells by the seashore.",zh:"她在海边卖贝壳。（经典绕口令）",ph:"/ʃiː selz ˈsiːʃelz baɪ ðə ˈsiːʃɔːr/"}
+    ],
+    dialogA:"Hi! How are you?", dialogB:"I'm good, thanks! And you?",
+    challenge:"用手机录下自己朗读上述两个句子，回听并标记发音不准的词",
+    searchKeyword:"英语音标 48个发音 零基础",
+    videoTitle:"英语48个音标标准发音", videoDesc:"从音标开始打基础，每天练好一个音",
+    podcast:{name:"🎙️ English Pronunciation Pod",desc:"专注美式发音，每集5-10分钟讲透一个音",type:"xiaoyuzhou",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/podcast/5f0c1c2e95e15b7c7e9e8a3b",feiyanUrl:"https://www.feiyanpod.com/search?q=english+pronunciation"}
+  },
+  {
+    day:2, phase:"🎯 阶段一：发音基础", title:"连读与语调",
+    topic:"连读(Linking)、弱读与语调", tip:"英语不是逐词读的，学会连读才能听起来自然。'Not at all' 不是三个独立的词。",
+    phrases:[
+      {en:"Not at all. → /nɒtætɔːl/",zh:"不客气/一点也不。注意三个词连成一个音流",ph:"/nɒt æt ɔːl/ → /nɒtætɔːl/"},
+      {en:"What are you going to do? → Whaddaya gonna do?",zh:"你打算做什么？口语中的自然弱读",ph:"/wɒt ər ju ˈɡoʊɪŋ tə duː/ → /wɒdəjə ɡɒnə duː/"}
+    ],
+    dialogA:"What are you up to this weekend?", dialogB:"Not much, just gonna hang out with some friends.",
+    challenge:"找一段英文短视频，模仿里面的连读方式跟读 5 遍",
+    searchKeyword:"英语连读技巧 弱读",
+    videoTitle:"英语连读弱读技巧", videoDesc:"掌握连读规则，让你的口语更自然",
+    podcast:{name:"🎙️ All Ears English Podcast",desc:"两个美国女生轻松对话，教你自然连读和地道表达，每集15分钟",type:"xiaoyuzhou",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/podcast/5e2946c5418a84a0463972a4",feiyanUrl:"https://www.feiyanpod.com/channel/f2809ff6-ecf7-4829-ba8e-e8d5fbaf4e80"}
+  },
+  {
+    day:3, phase:"🎯 阶段二：日常表达", title:"日常问候与寒暄",
+    topic:"Small Talk 闲聊技巧", tip:"Small talk 是英语社交的润滑剂。天气、周末、工作——三句话打开话匣子。",
+    phrases:[
+      {en:"How's your day going so far?",zh:"你今天过得怎么样？",ph:"/haʊz jər deɪ ˈɡoʊɪŋ soʊ fɑːr/"},
+      {en:"I've been meaning to ask you about that.",zh:"我一直想问你那件事。",ph:"/aɪv bɪn ˈmiːnɪŋ tu æsk ju əˈbaʊt ðæt/"}
+    ],
+    dialogA:"Lovely weather today, isn't it?", dialogB:"Absolutely! Perfect for a walk in the park.",
+    challenge:"用英语跟自己对话 2 分钟：今天天气、你的心情、今天的计划",
+    searchKeyword:"英语日常对话 问候寒暄",
+    videoTitle:"英语日常问候与寒暄", videoDesc:"掌握日常对话开场白，告别哑巴英语",
+    podcast:{name:"🎙️ Culips English Podcast",desc:"加拿大团队制作，涵盖日常对话、文化趣闻，语速适中适合跟读",type:"xiaoyuzhou",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/podcast/5e37a291418a84a04687839c",feiyanUrl:"https://www.feiyanpod.com/channel/13LxwLFYrstRFZBmmKbLPo"}
+  },
+  {
+    day:4, phase:"🎯 阶段二：日常表达", title:"表达观点与感受",
+    topic:"Opinions & Feelings", tip:"用'I feel like...''In my opinion...'等句式丰富表达。不要只会说'I think...'。",
+    phrases:[
+      {en:"I couldn't agree more.",zh:"我完全同意。",ph:"/aɪ ˈkʊdnt əˈɡriː mɔːr/"},
+      {en:"To be honest, I have mixed feelings about it.",zh:"说实话，我对此心情很复杂。",ph:"/tə bi ˈɒnɪst aɪ hæv mɪkst ˈfiːlɪŋz əˈbaʊt ɪt/"}
+    ],
+    dialogA:"What do you think about remote work?", dialogB:"To be honest, I have mixed feelings. I love the flexibility but miss the office vibe.",
+    challenge:"用至少3种不同的表达方式说说你对「手机依赖」的看法",
+    searchKeyword:"英语表达观点 感受",
+    videoTitle:"如何用英语表达观点", videoDesc:"丰富你的表达方式，不再只会 I think",
+    podcast:{name:"🎙️ Think in English",desc:"训练用英语思考而非翻译，涵盖社会话题和观点表达",type:"feiyan",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/search?q=think+in+english",feiyanUrl:"https://www.feiyanpod.com/search?q=think+in+english"}
+  },
+  {
+    day:5, phase:"🎯 阶段三：场景实战", title:"餐厅点餐与购物",
+    topic:"Restaurant & Shopping", tip:"实用场景最值得练。在脑中模拟一遍，真正用的时候就不会慌。",
+    phrases:[
+      {en:"I'd like to make a reservation for two at 7pm.",zh:"我想预订晚上7点两人位。",ph:"/aɪd laɪk tə meɪk ə ˌrezərˈveɪʃn fər tuː æt ˈsevn piː em/"},
+      {en:"Could I get the bill, please? / Just looking, thanks.",zh:"请给我账单。/ 我只是随便看看，谢谢。",ph:"/kʊd aɪ ɡet ðə bɪl pliːz/ /dʒʌst ˈlʊkɪŋ θæŋks/"}
+    ],
+    dialogA:"Are you ready to order?", dialogB:"Yes, I'll have the grilled salmon, please.",
+    challenge:"用英语写下你最喜欢的餐厅的点餐对话，然后大声读出来",
+    searchKeyword:"英语餐厅点餐 购物对话",
+    videoTitle:"英语点餐购物场景对话", videoDesc:"真实场景模拟，出国旅游不再慌",
+    podcast:{name:"🎙️ Coffee Break English",desc:"每集20分钟，场景化教学，旅行/餐厅/购物等实用主题",type:"feiyan",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/search?q=coffee+break+english",feiyanUrl:"https://www.feiyanpod.com/channel/wkWmrjP1P5xMu1gVp6oiVD"}
+  },
+  {
+    day:6, phase:"🎯 阶段三：场景实战", title:"工作场合英语",
+    topic:"Workplace English", tip:"职场英语的关键词：concise(简洁)、professional(专业)、confident(自信)。",
+    phrases:[
+      {en:"Let's touch base on this project tomorrow.",zh:"我们明天碰一下这个项目。",ph:"/lets tʌtʃ beɪs ɒn ðɪs ˈprɒdʒekt təˈmɒroʊ/"},
+      {en:"I'll get back to you on that by end of day.",zh:"我今天下班前回复你。",ph:"/aɪl ɡet bæk tu ju ɒn ðæt baɪ end əv deɪ/"}
+    ],
+    dialogA:"Could you give me an update on the project status?", dialogB:"Sure. We're on track and should deliver by Friday.",
+    challenge:"准备一段 1 分钟的英文自我介绍，模拟面试场景",
+    searchKeyword:"商务英语 工作英语 会议",
+    videoTitle:"职场英语必备表达", videoDesc:"开会、邮件、汇报——职场英语一站式搞定",
+    podcast:{name:"🎙️ Business English Pod",desc:"专注商务英语，涵盖会议/谈判/演讲/邮件写作，每集配有学习笔记",type:"feiyan",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/search?q=business+english+pod",feiyanUrl:"https://www.feiyanpod.com/search?q=business+english+pod"}
+  },
+  {
+    day:7, phase:"🎯 阶段四：综合提升", title:"即兴表达与自由对话",
+    topic:"Impromptu Speaking", tip:"自由表达是口语的终极目标。忘掉模板，相信自己，想到什么说什么。",
+    phrases:[
+      {en:"That's a game changer!",zh:"这真是改变游戏规则的事！",ph:"/ðæts ə ɡeɪm ˈtʃeɪndʒər/"},
+      {en:"Let's call it a day and grab a coffee.",zh:"今天就到这吧，去喝杯咖啡。",ph:"/lets kɔːl ɪt ə deɪ ænd ɡræb ə ˈkɒfi/"}
+    ],
+    dialogA:"If you could live anywhere in the world, where would it be?", dialogB:"That's a tough one! I'd probably choose Barcelona for the food and sunshine.",
+    challenge:"选一个话题（旅行/爱好/梦想），用英语即兴说 3 分钟，录音回听",
+    searchKeyword:"英语即兴表达 自由对话",
+    videoTitle:"英语即兴演讲与自由对话", videoDesc:"打破思维限制，开口即表达",
+    podcast:{name:"🎙️ The English We Speak (BBC)",desc:"BBC出品，每集3分钟讲一个地道俚语/习语，轻松积累口语素材",type:"feiyan",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/search?q=the+english+we+speak+bbc",feiyanUrl:"https://www.feiyanpod.com/search?q=the+english+we+speak+bbc"}
+  }
+];
+
+// 辅助：获取当天对应的课程（根据当月第几天循环7天课程）
+function getSpeakingLesson() {
+  const dayOfMonth = today.getDate();
+  return speakingCourse[(dayOfMonth - 1) % 7];
+}
+
+function genSpeaking() {
+  const lesson = getSpeakingLesson();
+  const p0 = lesson.phrases[0], p1 = lesson.phrases[1];
+  const e = (s)=>s.replace(/'/g,"\\'");
+  const dayOfMonth = today.getDate();
+  const weekNum = Math.floor((dayOfMonth - 1) / 7) + 1;
+  // 设置全局变量供播客播放器使用
+  window.currentSpeakingPodcast = {name:lesson.podcast.name, desc:lesson.podcast.desc, xiaoyuzhouUrl:lesson.podcast.xiaoyuzhouUrl, feiyanUrl:lesson.podcast.feiyanUrl};
+
+  return `
+    <div class="card" id="sub-speaking-phase">
+      <div class="card-row"><div class="card-left"><div class="card-icon p">📅</div><div><div class="card-title">${lesson.phase}</div><div class="card-sub">第 ${weekNum} 轮 · Day ${lesson.day}/7 — ${lesson.title}</div></div></div><div class="card-check" data-sub="speaking-phase"></div></div>
+      <div class="card-content">
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+          ${speakingCourse.map((l,i)=>{
+            const past = (dayOfMonth-1)%7 > i;
+            const today2 = (dayOfMonth-1)%7 === i;
+            const future = (dayOfMonth-1)%7 < i;
+            let bg = 'var(--g100)'; let color = 'var(--g400)';
+            if(today2){bg='var(--p600)';color='#fff';}
+            else if(past){bg='#dcfce7';color='#15803d';}
+            return `<div style="width:${100/7}%;min-width:40px;flex:1;text-align:center;padding:6px 2px;border-radius:6px;font-size:10px;font-weight:600;background:${bg};color:${color}">${past?'✅':today2?'📍':''} D${i+1}</div>`;
+          }).join('')}
+        </div>
+        <div class="highlight">📖 <strong>今日主题：${lesson.topic}</strong><br>💡 ${lesson.tip}</div>
+      </div>
+    </div>
+
+    <div class="card" id="sub-speaking-core">
+      <div class="card-row"><div class="card-left"><div class="card-icon p">🗣️</div><div><div class="card-title">核心句练习</div><div class="card-sub">每句跟读 10 遍，直到脱口而出</div></div></div><div class="card-check" data-sub="speaking-core"></div></div>
+      <div class="card-content">
+        <div class="practice-box">
+          <div class="en">${p0.en}</div><div class="ph">${p0.ph}</div><div class="zh">${p0.zh}</div>
+          <div class="audio-row">
+            <button class="audio-btn play" data-orig="🔊 正常朗读" data-label="🔊 播放中..." onclick="event.stopPropagation();playPhrase('${e(p0.en)}',this)">🔊 正常朗读</button>
+            <button class="audio-btn slow" data-orig="🐢 慢速跟读" data-label="🐢 播放中..." onclick="event.stopPropagation();playPhraseSlow('${e(p0.en)}',this)">🐢 慢速跟读</button>
+          </div>
+        </div>
+        <div class="practice-box">
+          <div class="en">${p1.en}</div><div class="ph">${p1.ph}</div><div class="zh">${p1.zh}</div>
+          <div class="audio-row">
+            <button class="audio-btn play" data-orig="🔊 正常朗读" data-label="🔊 播放中..." onclick="event.stopPropagation();playPhrase('${e(p1.en)}',this)">🔊 正常朗读</button>
+            <button class="audio-btn slow" data-orig="🐢 慢速跟读" data-label="🐢 播放中..." onclick="event.stopPropagation();playPhraseSlow('${e(p1.en)}',this)">🐢 慢速跟读</button>
+          </div>
+        </div>
+        <button class="audio-btn stop" onclick="event.stopPropagation();stopSpeech()" style="margin-top:4px">⏹ 停止所有播放</button>
+      </div>
+    </div>
+
+    <div class="card" id="sub-speaking-dialog">
+      <div class="card-row"><div class="card-left"><div class="card-icon p">📝</div><div><div class="card-title">情景对话</div><div class="card-sub">一人分饰两角，反复练习</div></div></div><div class="card-check" data-sub="speaking-dialog"></div></div>
+      <div class="card-content">
+        <div class="practice-box"><div class="en">A: ${lesson.dialogA}</div>
+          <div class="audio-row"><button class="audio-btn play" data-orig="🔊 A" data-label="🔊 播放中..." onclick="event.stopPropagation();playPhrase('${e(lesson.dialogA)}',this)">🔊 播放 A</button></div></div>
+        <div class="practice-box"><div class="en">B: ${lesson.dialogB}</div>
+          <div class="audio-row"><button class="audio-btn play" data-orig="🔊 B" data-label="🔊 播放中..." onclick="event.stopPropagation();playPhrase('${e(lesson.dialogB)}',this)">🔊 播放 B</button></div></div>
+      </div>
+    </div>
+
+    <div class="card" id="sub-speaking-video">
+      <div class="card-row"><div class="card-left"><div class="card-icon p">🎬</div><div><div class="card-title">今日配套视频：${lesson.videoTitle}</div><div class="card-sub">${lesson.videoDesc}</div></div></div><div class="card-check" data-sub="speaking-video"></div></div>
+      <div class="card-content">
+        <div style="background:linear-gradient(135deg,var(--p50),#fff);border:1.5px dashed var(--p200);border-radius:var(--r-md);padding:14px;text-align:center">
+          <div style="font-size:32px;margin-bottom:8px">🎥</div>
+          <div style="font-size:15px;font-weight:600;color:var(--p700);margin-bottom:4px">${lesson.videoTitle}</div>
+          <div style="font-size:12px;color:var(--g500);margin-bottom:12px">${lesson.videoDesc}</div>
+          <a href="https://search.bilibili.com/all?keyword=${encodeURIComponent(lesson.searchKeyword)}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 20px;background:var(--p600);color:#fff;border-radius:20px;text-decoration:none;font-size:13px;font-weight:600">🔍 B站搜索：「${lesson.searchKeyword}」</a>
+        </div>
+        <p style="font-size:12px;color:var(--g400);margin-top:8px">📌 建议看 10-15 分钟视频后立即开口练习，学以致用效果最佳。</p>
+      </div>
+    </div>
+
+    <div class="card" id="sub-speaking-podcast">
+      <div class="card-row"><div class="card-left"><div class="card-icon p">🎙️</div><div><div class="card-title">今日推荐播客</div><div class="card-sub">${lesson.podcast.name}</div></div></div><div class="card-check" data-sub="speaking-podcast"></div></div>
+      <div class="card-content">
+        <div style="background:linear-gradient(135deg,#faf5ff,#fff);border:1.5px dashed var(--p200);border-radius:var(--r-md);padding:14px">
+          <div style="font-size:14px;font-weight:600;color:var(--p700);margin-bottom:6px">🎙️ ${lesson.podcast.name}</div>
+          <div style="font-size:13px;color:var(--g600);line-height:1.6;margin-bottom:12px">${lesson.podcast.desc}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <a href="javascript:void(0)" onclick="event.preventDefault();var p=window.currentSpeakingPodcast||{};openPodcastPlayer(p.xiaoyuzhouUrl||'',p.feiyanUrl||'',p.name||'',p.desc||'','speaking-podcast-player')" style="display:inline-flex;align-items:center;gap:4px;padding:8px 18px;background:var(--p600);color:#fff;border-radius:20px;text-decoration:none;font-size:13px;font-weight:600;cursor:pointer">▶️ 一键播放</a>
+            <a href="${lesson.podcast.feiyanUrl || lesson.podcast.xiaoyuzhouUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:8px 18px;background:var(--p100);color:var(--p700);border:1px solid var(--p300);border-radius:20px;text-decoration:none;font-size:13px;font-weight:600">🔗 打开播客页面</a>
+          </div>
+        </div>
+        <div id="speaking-podcast-player" style="margin-top:10px"></div>
+        <p style="font-size:12px;color:var(--g400);margin-top:8px">📌 通勤、做家务时听，利用碎片时间磨耳朵。先盲听再配合 Shownotes 理解。</p>
+      </div>
+    </div>
+
+    <div class="card" id="sub-speaking-challenge">
+      <div class="card-row"><div class="card-left"><div class="card-icon p">🎯</div><div><div class="card-title">今日挑战</div><div class="card-sub">学完就练，巩固记忆</div></div></div><div class="card-check" data-sub="speaking-challenge"></div></div>
+      <div class="card-content">
+        <div class="highlight">🏆 <strong>今日任务：</strong>${lesson.challenge}</div>
+        <p style="margin-top:8px;font-size:13px;color:var(--g500)">📊 <strong>课程进度：</strong>已学 ${Math.min(dayOfMonth, speakingCourse.length)} 天 | 今日第 ${lesson.day}/7 天 — ${lesson.phase}</p>
+      </div>
+    </div>`;
+}
+
+// ============ 听力系统课程 ============
+const listeningCourse = [
+  {
+    day:1, phase:"🔰 初级入门", title:"慢速英语入门",
+    topic:"VOA Special English — 慢速新闻", tip:"语速约90词/分钟，词汇量控制在1500以内。适合刚开始练听力的学习者。先听懂大意，不要纠结个别生词。",
+    dictEn:"The most important thing about learning a language is ______.", dictZh:"学习语言最重要的事情是______。",
+    dictAns:"consistency", dictFull:"The most important thing about learning a language is consistency.",
+    searchKeyword:"VOA慢速英语 入门听力",
+    videoTitle:"VOA慢速英语听力入门", videoDesc:"每分钟90词，最适合初学者的听力训练",
+    podcast:{name:"🎙️ VOA Learning English",desc:"美国之音出品，慢速英语新闻+专题，适合初级听力",type:"xiaoyuzhou",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/search?q=voa+learning+english",feiyanUrl:"https://www.feiyanpod.com/search?q=voa+learning+english"}
+  },
+  {
+    day:2, phase:"🔰 初级入门", title:"日常对话听力",
+    topic:"Daily Conversations — 日常场景对话", tip:"语速约120词/分钟。主题围绕衣食住行：超市、餐厅、问路、电话。重点抓5W1H（Who/What/When/Where/Why/How）。",
+    dictEn:"If you want to improve your listening, you need to ______ every day.", dictZh:"如果你想提高听力，你需要每天______。",
+    dictAns:"practice", dictFull:"If you want to improve your listening, you need to practice every day.",
+    searchKeyword:"英语日常对话听力 初级",
+    videoTitle:"英语日常对话听力训练", videoDesc:"超市、餐厅、问路——真实场景听力练习",
+    podcast:{name:"🎙️ ESL Pod (English as a Second Language)",desc:"语速慢、词汇简单，每集围绕一个日常场景展开，附带完整文本",type:"xiaoyuzhou",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/search?q=esl+podcast+english",feiyanUrl:"https://www.feiyanpod.com/search?q=esl+podcast"}
+  },
+  {
+    day:3, phase:"🟡 初中级进阶", title:"英语播客听力",
+    topic:"BBC 6 Minute English", tip:"语速约140词/分钟。BBC经典节目，6分钟一个话题。第一遍盲听抓大意，第二遍看文本查生词，第三遍跟读模仿。",
+    dictEn:"Scientists have discovered that ______ can improve memory and concentration.", dictZh:"科学家发现______可以改善记忆力和注意力。",
+    dictAns:"regular exercise", dictFull:"Scientists have discovered that regular exercise can improve memory and concentration.",
+    searchKeyword:"BBC 6 Minute English 听力",
+    videoTitle:"BBC六分钟英语听力训练", videoDesc:"6分钟一个话题，最适合碎片时间练习",
+    podcast:{name:"🎙️ BBC 6 Minute English",desc:"BBC王牌英语学习节目，每集6分钟，附带完整文本和词汇表",type:"feiyan",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/search?q=bbc+6+minute+english",feiyanUrl:"https://www.feiyanpod.com/channel/88495a86-9d78-4840-b660-dec176a968d7"}
+  },
+  {
+    day:4, phase:"🟡 初中级进阶", title:"TED演讲听力",
+    topic:"TED Talks — 精选演讲", tip:"语速约150-170词/分钟。建议选5-10分钟的短演讲。开英文字幕看一遍→关字幕看一遍→用自己的话复述演讲要点。",
+    dictEn:"The future belongs to those who believe in the ______ of their dreams.", dictZh:"未来属于那些相信自己梦想______的人。",
+    dictAns:"power", dictFull:"The future belongs to those who believe in the power of their dreams.",
+    searchKeyword:"TED演讲 中英字幕 英语学习",
+    videoTitle:"TED演讲精选听力练习", videoDesc:"练听力的同时开阔视野，一举两得",
+    podcast:{name:"🎙️ TED Talks Daily",desc:"每天一个TED演讲音频，涵盖科技/设计/心理/商业等话题",type:"xiaoyuzhou",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/podcast/5e4b9067418a84a046e35aef",feiyanUrl:"https://www.feiyanpod.com/search?q=ted+talks+daily"}
+  },
+  {
+    day:5, phase:"🟠 中级提升", title:"英文影视听力",
+    topic:"Movies & TV Shows", tip:"选一部你喜欢的美剧（推荐《老友记》《摩登家庭》）。第一遍无字幕→第二遍英文字幕→第三遍中英对照。每集看3遍效果翻倍。",
+    dictEn:"It's not about how hard you hit, it's about how hard you can get hit and keep ______ forward.", dictZh:"重要的不是你打得有多重，而是你能承受多重并继续______。",
+    dictAns:"moving", dictFull:"It's not about how hard you hit, it's about how hard you can get hit and keep moving forward.",
+    searchKeyword:"老友记 无字幕 英语听力",
+    videoTitle:"美剧无字幕听力挑战", videoDesc:"用你最喜欢的美剧练听力，娱乐学习两不误",
+    podcast:{name:"🎙️ Luke's English Podcast",desc:"英国教师Luke主持，幽默风趣，涵盖词汇/语法/文化，每集1小时左右",type:"feiyan",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/search?q=lukes+english+podcast",feiyanUrl:"https://www.feiyanpod.com/search?q=lukes+english+podcast"}
+  },
+  {
+    day:6, phase:"🟠 中级提升", title:"英语新闻听力",
+    topic:"BBC World News / CNN 10", tip:"新闻英语语速快（约170词/分钟），但结构固定。先读标题预测内容→听第一遍抓5W→听第二遍抓细节→对照文本检查。",
+    dictEn:"The government has announced new measures to tackle ______ change and reduce carbon emissions.", dictZh:"政府宣布了应对______变化和减少碳排放的新措施。",
+    dictAns:"climate", dictFull:"The government has announced new measures to tackle climate change and reduce carbon emissions.",
+    searchKeyword:"BBC新闻 英语听力 中英字幕",
+    videoTitle:"BBC新闻英语听力训练", videoDesc:"听懂真实新闻，提升高级听力能力",
+    podcast:{name:"🎙️ BBC Global News Podcast",desc:"BBC全球新闻，每天2次更新，30分钟深度报道全球要闻",type:"feiyan",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/search?q=bbc+global+news",feiyanUrl:"https://www.feiyanpod.com/channel/gdsP4X7WaRzqeykf3eedPG"}
+  },
+  {
+    day:7, phase:"🔴 高级突破", title:"学术讲座与辩论",
+    topic:"Academic Lectures & Debates", tip:"语速180词/分钟以上。这是听力的终极挑战。建议选自己感兴趣的专业领域（科技/心理/商业），边听边做笔记，听完画出思维导图。",
+    dictEn:"The key to mastering any skill is not talent but ______ practice over a long period of time.", dictZh:"掌握任何技能的关键不是天赋，而是长时间的______练习。",
+    dictAns:"deliberate", dictFull:"The key to mastering any skill is not talent but deliberate practice over a long period of time.",
+    searchKeyword:"英语学术讲座 听力 高级",
+    videoTitle:"英语学术讲座高级听力", videoDesc:"挑战真实语速，突破听力瓶颈",
+    podcast:{name:"🎙️ Hidden Brain",desc:"NPR出品，用讲故事的方式探讨心理学和行为科学，语速较快适合高级学习者",type:"xiaoyuzhou",xiaoyuzhouUrl:"https://www.xiaoyuzhoufm.com/search?q=hidden+brain+npr",feiyanUrl:"https://www.feiyanpod.com/search?q=hidden+brain"}
+  }
+];
+
+function getListeningLesson() {
+  const dayOfMonth = today.getDate();
+  return listeningCourse[(dayOfMonth - 1) % 7];
+}
+
+function genListening() {
+  const lesson = getListeningLesson();
+  const dayOfMonth = today.getDate();
+  const weekNum = Math.floor((dayOfMonth - 1) / 7) + 1;
+  // 设置全局变量供播客播放器使用
+  window.currentListeningPodcast = {name:lesson.podcast.name, desc:lesson.podcast.desc, xiaoyuzhouUrl:lesson.podcast.xiaoyuzhouUrl, feiyanUrl:lesson.podcast.feiyanUrl};
+
+  return `
+    <div class="card" id="sub-listening-phase">
+      <div class="card-row"><div class="card-left"><div class="card-icon p">📅</div><div><div class="card-title">${lesson.phase}</div><div class="card-sub">第 ${weekNum} 轮 · Day ${lesson.day}/7 — ${lesson.title}</div></div></div><div class="card-check" data-sub="listening-phase"></div></div>
+      <div class="card-content">
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+          ${listeningCourse.map((l,i)=>{
+            const past = (dayOfMonth-1)%7 > i;
+            const today2 = (dayOfMonth-1)%7 === i;
+            const future = (dayOfMonth-1)%7 < i;
+            let bg = 'var(--g100)'; let color = 'var(--g400)';
+            if(today2){bg='var(--p600)';color='#fff';}
+            else if(past){bg='#dcfce7';color='#15803d';}
+            return `<div style="width:${100/7}%;min-width:40px;flex:1;text-align:center;padding:6px 2px;border-radius:6px;font-size:10px;font-weight:600;background:${bg};color:${color}">${past?'✅':today2?'📍':''} D${i+1}</div>`;
+          }).join('')}
+        </div>
+        <div class="highlight">🎯 <strong>今日主题：${lesson.topic}</strong><br>💡 ${lesson.tip}</div>
+      </div>
+    </div>
+
+    <div class="card" id="sub-listening-main">
+      <div class="card-row"><div class="card-left"><div class="card-icon p">🎧</div><div><div class="card-title">三步听力法</div><div class="card-sub">今天找一段「${lesson.searchKeyword}」相关的 5-10 分钟音频/视频</div></div></div><div class="card-check" data-sub="listening-main"></div></div>
+      <div class="card-content">
+        <div class="highlight">
+          ① <strong>泛听：</strong>不看任何文本，专注听懂大意和主题<br>
+          ② <strong>精听：</strong>看英文字幕，逐句听懂，标记生词<br>
+          ③ <strong>跟读：</strong>影子跟读 2-3 遍，模仿语音语调
+        </div>
+        <p style="font-size:12px;color:var(--g400);margin-top:8px">📻 推荐播客：Apple Podcasts / Spotify 搜索 "BBC 6 Minute English" "TED Talks Daily"</p>
+      </div>
+    </div>
+
+    <div class="card" id="sub-listening-video">
+      <div class="card-row"><div class="card-left"><div class="card-icon p">🎬</div><div><div class="card-title">今日配套视频：${lesson.videoTitle}</div><div class="card-sub">${lesson.videoDesc}</div></div></div><div class="card-check" data-sub="listening-video"></div></div>
+      <div class="card-content">
+        <div style="background:linear-gradient(135deg,var(--p50),#fff);border:1.5px dashed var(--p200);border-radius:var(--r-md);padding:14px;text-align:center">
+          <div style="font-size:32px;margin-bottom:8px">🎥</div>
+          <div style="font-size:15px;font-weight:600;color:var(--p700);margin-bottom:4px">${lesson.videoTitle}</div>
+          <div style="font-size:12px;color:var(--g500);margin-bottom:12px">${lesson.videoDesc}</div>
+          <a href="https://search.bilibili.com/all?keyword=${encodeURIComponent(lesson.searchKeyword)}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 20px;background:var(--p600);color:#fff;border-radius:20px;text-decoration:none;font-size:13px;font-weight:600">🔍 B站搜索：「${lesson.searchKeyword}」</a>
+        </div>
+        <p style="font-size:12px;color:var(--g400);margin-top:8px">📌 先盲听一遍，再开启字幕。跟读时注意连读和语调。</p>
+      </div>
+    </div>
+
+    <div class="card" id="sub-listening-podcast">
+      <div class="card-row"><div class="card-left"><div class="card-icon p">🎙️</div><div><div class="card-title">今日推荐播客</div><div class="card-sub">${lesson.podcast.name}</div></div></div><div class="card-check" data-sub="listening-podcast"></div></div>
+      <div class="card-content">
+        <div style="background:linear-gradient(135deg,#faf5ff,#fff);border:1.5px dashed var(--p200);border-radius:var(--r-md);padding:14px">
+          <div style="font-size:14px;font-weight:600;color:var(--p700);margin-bottom:6px">🎙️ ${lesson.podcast.name}</div>
+          <div style="font-size:13px;color:var(--g600);line-height:1.6;margin-bottom:12px">${lesson.podcast.desc}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <a href="javascript:void(0)" onclick="event.preventDefault();var p=window.currentListeningPodcast||{};openPodcastPlayer(p.xiaoyuzhouUrl||'',p.feiyanUrl||'',p.name||'',p.desc||'','listening-podcast-player')" style="display:inline-flex;align-items:center;gap:4px;padding:8px 18px;background:var(--p600);color:#fff;border-radius:20px;text-decoration:none;font-size:13px;font-weight:600;cursor:pointer">▶️ 一键播放</a>
+            <a href="${lesson.podcast.feiyanUrl || lesson.podcast.xiaoyuzhouUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:8px 18px;background:var(--p100);color:var(--p700);border:1px solid var(--p300);border-radius:20px;text-decoration:none;font-size:13px;font-weight:600">🔗 打开播客页面</a>
+          </div>
+        </div>
+        <div id="listening-podcast-player" style="margin-top:10px"></div>
+        <p style="font-size:12px;color:var(--g400);margin-top:8px">📌 建议利用碎片时间收听。听不懂的地方暂停回放，配合 Shownotes 加深理解。</p>
+      </div>
+    </div>
+
+    <div class="card" id="sub-listening-dict">
+      <div class="card-row"><div class="card-left"><div class="card-icon p">✍️</div><div><div class="card-title">听力填空</div><div class="card-sub">听音频填空，再点击播放答案验证</div></div></div><div class="card-check" data-sub="listening-dict"></div></div>
+      <div class="card-content">
+        <div class="practice-box">
+          <div class="en">${lesson.dictEn}</div>
+          <div class="zh">${lesson.dictZh}</div>
+          <div class="audio-row">
+            <button class="audio-btn play" data-orig="🔊 播放答案" data-label="🔊 播放中..." onclick="event.stopPropagation();playPhrase('${lesson.dictFull.replace(/'/g,"\\'")}',this)">🔊 播放答案</button>
+          </div>
+        </div>
+        <div class="highlight" style="display:none" id="dict-answer-${lesson.day}">
+          ✅ 答案：<strong>${lesson.dictAns}</strong><br>
+          完整句子：${lesson.dictFull}
+        </div>
+        <button class="btn btn-refresh" style="margin-top:8px" onclick="event.stopPropagation();const d=document.getElementById('dict-answer-${lesson.day}');d.style.display=d.style.display==='none'?'block':'none';this.textContent=d.style.display==='none'?'💡 查看答案':'🫣 隐藏答案'">💡 查看答案</button>
+      </div>
+    </div>
+
+    <div class="card" id="sub-listening-extra">
+      <div class="card-row"><div class="card-left"><div class="card-icon p">📺</div><div><div class="card-title">拓展资源</div><div class="card-sub">拓展你的英语听力渠道</div></div></div><div class="card-check" data-sub="listening-extra"></div></div>
+      <div class="card-content">
+        <ul>
+          <li><strong>今日搜索：</strong>B站搜索「${lesson.searchKeyword}」找 5-10 分钟视频练习</li>
+          <li><strong>剧集片段：</strong>找一段美剧/英剧 5 分钟，关字幕→开英文字幕→无字幕各看一遍</li>
+          <li><strong>歌曲听写：</strong>选一首喜欢的英文歌，尝试听写出完整歌词再对照</li>
+        </ul>
+        <p style="margin-top:8px;font-size:13px;color:var(--g500)">📊 <strong>课程进度：</strong>已学 ${Math.min(dayOfMonth, listeningCourse.length)} 天 | 今日第 ${lesson.day}/7 天 — ${lesson.phase}</p>
+      </div>
+    </div>`;
+}
+
+// ============ 即兴伴奏 ============
+const keys = ['C 大调','G 大调','F 大调','D 大调','a 小调','e 小调','d 小调'];
+const progressions = [
+  {name:"I-V-vi-IV（流行万能）",chords:"C - G - Am - F",tip:"《Let It Be》《Someone Like You》都用的这个进行"},
+  {name:"vi-IV-I-V（伤感进行）",chords:"Am - F - C - G",tip:"适合抒情慢歌，右手琶音+左手根音"},
+  {name:"ii-V-I（爵士经典）",chords:"Dm7 - G7 - Cmaj7",tip:"加入七和弦让声音更丰富"},
+  {name:"I-vi-IV-V（50年代经典）",chords:"C - Am - F - G",tip:"《Stand By Me》风格，适合练习柱式和弦"},
+  {name:"I-IV-vi-V（卡农进行）",chords:"C - F - Am - G",tip:"帕赫贝尔卡农，万能伴奏型"}
+];
+function genImprov() {
+  const k=keys[today.getDate()%keys.length], p=progressions[today.getDate()%progressions.length];
+  return `
+    <div class="card" id="sub-improv-chords"><div class="card-row"><div class="card-left"><div class="card-icon a">🎹</div><div><div class="card-title">今日调性：${k}</div><div class="card-sub">每天一个调，轮完所有大小调</div></div></div><div class="card-check" data-sub="improv-chords"></div></div><div class="card-content"><div class="highlight">🎼 <strong>今日和弦进行：${p.name}</strong><br>和弦：${p.chords}<br>💡 ${p.tip}</div></div></div>
+    <div class="card" id="sub-improv-plan"><div class="card-row"><div class="card-left"><div class="card-icon a">🎵</div><div><div class="card-title">练习计划（共 20 分钟）</div><div class="card-sub">循序渐进，每天坚持</div></div></div><div class="card-check" data-sub="improv-plan"></div></div><div class="card-content"><ul><li><strong>5分钟</strong> — ${k}音阶练习：双手同向、反向各两遍</li><li><strong>5分钟</strong> — 和弦连接：${p.chords}，柱式→分解→琶音各一遍</li><li><strong>5分钟</strong> — 左手伴奏型练习：尝试 3 种不同的伴奏节奏型</li><li><strong>5分钟</strong> — 即兴创作：用以上和弦进行自由弹奏一段旋律</li></ul></div></div>
+    <div class="card" id="sub-improv-theory"><div class="card-row"><div class="card-left"><div class="card-icon a">📐</div><div><div class="card-title">乐理小知识</div><div class="card-sub">每天学一点乐理</div></div></div><div class="card-check" data-sub="improv-theory"></div></div><div class="card-content"><div class="highlight">📖 <strong>七和弦的色彩</strong><br>大七和弦 (maj7) → 温暖梦幻，适合爵士/Bossa Nova<br>属七和弦 (dom7) → 紧张期待，推动和声前进<br>小七和弦 (m7) → 柔和忧郁，适合抒情歌曲<br>减七和弦 (dim7) → 神秘紧张，常用于过渡和转调</div><p style="margin-top:8px">尝试在 ${p.chords} 中把三和弦替换为七和弦，感受色彩变化。</p></div></div>`;
+}
+
+// ============ 视频剪辑 ============
+const techniques=[{name:"J 剪辑 / L 剪辑",desc:"画面切换与声音不同步——下一个画面的声音提前进入(J-cut)，或当前画面的声音延续到下一个画面(L-cut)。最常用的转场技巧之一。"},{name:"速度斜坡 Speed Ramping",desc:"在同一段素材中实现速度变化：正常→慢动作→正常，创造视觉冲击力。"},{name:"匹配剪辑 Match Cut",desc:"利用形状、颜色、动作的相似性连接两个场景。例如：圆形物体→太阳，推门→翻书。"},{name:"三分构图法",desc:"将画面分成 3×3 网格，把主体放在交叉点上。最基础也最重要的构图原则。"},{name:"关键帧动画",desc:"通过设置关键帧，让画面元素（缩放、位置、旋转、透明度）随时间变化。适合制作动态字幕和MG动画。"}];
+const inspirations=[{title:"「一天」Vlog 挑战",desc:"用手机记录你的一天，剪辑成 60 秒短视频。重点：节奏感和转场设计。",tag:"Vlog"},{title:"文字动画开场",desc:"用关键帧制作 15 秒文字动画片头。练习缩放、透明度、位移的组合使用。",tag:"动画"},{title:"色彩分级练习",desc:"找一段普通素材，尝试不同的 LUT 调色风格：电影感、日系清新、赛博朋克。",tag:"调色"},{title:"音效设计挑战",desc:"给一段无声视频配上环境音、音效和背景音乐，让画面活起来。",tag:"音效"},{title:"变速卡点视频",desc:"选一首节奏感强的音乐，根据鼓点剪辑画面。练习节奏感和画面切换。",tag:"卡点"}];
+function genVideo(){const tech=techniques[today.getDate()%techniques.length],insp=inspirations[today.getDate()%inspirations.length];return`
+    <div class="card" id="sub-video-tech"><div class="card-row"><div class="card-left"><div class="card-icon b">🎬</div><div><div class="card-title">今日技巧：${tech.name}</div><div class="card-sub">每天掌握一个专业剪辑技巧</div></div></div><div class="card-check" data-sub="video-tech"></div></div><div class="card-content"><div class="highlight">${tech.desc}</div><p style="margin-top:8px"><strong>今日练习：</strong>找一段素材（或自己拍一段），专门练习这个技巧，做一段 30 秒的成品。</p></div></div>
+    <div class="card" id="sub-video-insp"><div class="card-row"><div class="card-left"><div class="card-icon b">💡</div><div><div class="card-title">今日灵感：${insp.title}</div><div class="card-sub">每天一个创作灵感来源</div></div></div><div class="card-check" data-sub="video-insp"></div></div><div class="card-content"><div class="video-card"><div class="vt">${insp.title}</div><div class="vd">${insp.desc}</div><div class="tag-row"><span class="tag">${insp.tag}</span></div></div></div></div>
+    <div class="card" id="sub-video-trend"><div class="card-row"><div class="card-left"><div class="card-icon b">🔥</div><div><div class="card-title">热门剪辑趋势参考</div><div class="card-sub">2025年短视频流行趋势</div></div></div><div class="card-check" data-sub="video-trend"></div></div><div class="card-content"><ul><li><strong>AI 辅助剪辑：</strong>利用 AI 工具自动生成字幕、智能剪掉沉默片段</li><li><strong>动态字幕：</strong>逐字出现的卡拉OK风格字幕，增强节奏感</li><li><strong>竖屏优先：</strong>9:16 比例拍摄和剪辑，适应手机观看习惯</li><li><strong>复古胶片风：</strong>模拟 8mm/16mm 胶片颗粒感和色彩偏移</li></ul></div></div>`;}
+
+// ============ 新闻（带详细内容和链接） ============
+function genNews() {
+  return `
+    <div class="card" id="sub-news-politics">
+      <div class="card-row"><div class="card-left"><div class="card-icon r">🏛️</div><div><div class="card-title">今日时政热点</div><div class="card-sub">${dateStr} ${weekdayStr}</div></div></div><div class="card-check" data-sub="news-politics"></div></div>
+      <div class="card-content">
+        <div class="news-item">
+          <span class="news-tag tec">科技</span>
+          <div class="news-title">C919高原型首架机完成首飞</div>
+          <div class="news-desc">7月29日7时59分，C919高原型首架机在上海浦东国际机场第四跑道起飞，空中飞行1小时59分钟后平稳返航，完成全部预定试飞科目。高原型机身缩短约3.6米（整机长约34米），通过结构性轻量化设计减重约3吨，座位数调整以满足高原运行要求。这标志着C919飞机系列化发展迈出重要一步。</div>
+          <a class="news-link" href="https://news.cctv.com/2026/07/30/ARTI8EjcJkGfw2CwdGWlMht5260730.shtml" target="_blank" rel="noopener">央视新闻 查看原文</a>
+          <span style="margin:0 4px;color:var(--g300)">|</span>
+          <a class="news-link" href="https://www.xinhuanet.com/20260729/f6aa09198235483ea4391b82b0b82b1a/c.html" target="_blank" rel="noopener">新华网</a>
+          <span style="margin:0 4px;color:var(--g300)">|</span>
+          <a class="news-link" href="https://news.qq.com/rain/a/20260730A029ZC00" target="_blank" rel="noopener">腾讯新闻</a>
+        </div>
+        <div class="news-item">
+          <span class="news-tag pol">国内</span>
+          <div class="news-title">习近平在山西考察：推动中部地区崛起</div>
+          <div class="news-desc">7月7日至8日，中共中央总书记、国家主席、中央军委主席习近平在山西考察时强调，山西要认真落实党中央关于促进中部地区崛起的战略部署，完整准确全面贯彻新发展理念，加快构建新发展格局，着力推动高质量发展。</div>
+          <a class="news-link" href="https://www.news.cn/politics/szlb/" target="_blank" rel="noopener">新华网时政联播 查看详情</a>
+        </div>
+        <div class="news-item">
+          <span class="news-tag wld">国际</span>
+          <div class="news-title">上海合作组织民间友好论坛在沈阳开幕</div>
+          <div class="news-desc">2025年上海合作组织民间友好论坛暨友好城市论坛7月4日在沈阳开幕。论坛以"深化民间友好，推动可持续发展"为主题，来自上合组织各国的地方政府、民间机构代表出席。</div>
+          <a class="news-link" href="https://www.sohu.com/a/914451419_100107088" target="_blank" rel="noopener">搜狐新闻 查看详情</a>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="sub-news-finance">
+      <div class="card-row"><div class="card-left"><div class="card-icon r">📈</div><div><div class="card-title">今日财经动态</div><div class="card-sub">市场要闻一览</div></div></div><div class="card-check" data-sub="news-finance"></div></div>
+      <div class="card-content">
+        <div class="news-item">
+          <span class="news-tag fin">消费金融</span>
+          <div class="news-title">消费金融公司去年发放个人消费贷5.24万亿元</div>
+          <div class="news-desc">中国银行业协会7月29日发布《中国消费金融公司发展报告（2026）》。报告显示，目前我国共有消费金融公司31家，总资产规模达1.48万亿元。2025年共发放个人消费贷款5.24万亿元，服务客户5.81亿人次。同时，为225.30万人次客户减免息费39.28亿元，为30.82万人次办理贷款延期展期。</div>
+          <a class="news-link" href="https://www.chinanews.com.cn/cj/2026/07-29/10668658.shtml" target="_blank" rel="noopener">中国新闻网 查看原文</a>
+          <span style="margin:0 4px;color:var(--g300)">|</span>
+          <a class="news-link" href="https://m.21jingji.com/article/20260730/herald/0a83725854d8a2ebd127ce97d2710abc.html" target="_blank" rel="noopener">21世纪经济报道</a>
+        </div>
+        <div class="news-item">
+          <span class="news-tag fin">港股</span>
+          <div class="news-title">港股30日涨0.2% 收报25858.88点</div>
+          <div class="news-desc">港股市场整体表现平稳，恒生指数小幅收涨0.2%，收报25858.88点。多方合力护航资本市场稳健发展，回购、增持、自购、分红多管齐下。</div>
+          <a class="news-link" href="https://finance.cctv.com/index.shtml" target="_blank" rel="noopener">央视财经 更多财经资讯</a>
+          <span style="margin:0 4px;color:var(--g300)">|</span>
+          <a class="news-link" href="https://www.cls.cn/" target="_blank" rel="noopener">财联社</a>
+        </div>
+        <div class="news-item">
+          <span class="news-tag fin">产业</span>
+          <div class="news-title">"榴莲自由"加速到来，跨境贸易迸发活力</div>
+          <div class="news-desc">进口水果贸易持续增长，"留量礼包"升级为入境消费再添新动力。夯实居民消费基础、提升消费意愿能力——我国加快形成扩大居民消费长效机制。</div>
+          <a class="news-link" href="https://www.xinhuanet.com/fortune/index.htm" target="_blank" rel="noopener">新华网财经 查看详情</a>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="sub-news-quick">
+      <div class="card-row"><div class="card-left"><div class="card-icon r">⚡</div><div><div class="card-title">今日快讯</div><div class="card-sub">一分钟了解天下事</div></div></div><div class="card-check" data-sub="news-quick"></div></div>
+      <div class="card-content">
+        <ul>
+          <li><strong>天然铀产能：</strong>我国规模最大的天然铀产能项目"国铀一号"示范工程在内蒙古鄂尔多斯推进中 <a class="news-link" href="https://m.huatu.com/sydw/2025/0805/2827906.html" target="_blank" rel="noopener">详情</a></li>
+          <li><strong>基金经理洗牌：</strong>百亿基金经理洗牌，4人挺进500亿规模，公募基金"去明星化"提速 <a class="news-link" href="https://finance.cctv.com/index.shtml" target="_blank" rel="noopener">详情</a></li>
+          <li><strong>入境消费：</strong>入境消费再添新动力，"留量礼包"升级，免签政策持续扩容 <a class="news-link" href="https://www.xinhuanet.com/fortune/index.htm" target="_blank" rel="noopener">详情</a></li>
+          <li><strong>发改委座谈：</strong>国家发展改革委召开企业座谈会，围绕科学精准施策听取意见 <a class="news-link" href="https://m.ah.huatu.com/2025/0724/3090752.html" target="_blank" rel="noopener">详情</a></li>
+        </ul>
+        <div class="highlight" style="margin-top:10px">📌 <strong>数据来源：</strong>央视新闻、新华网、中新网、财联社、21世纪经济报道等权威媒体。新闻内容仅供参考，点击链接查看原文。</div>
+      </div>
+    </div>`;
+}
+
+// ============ 广东省考 ============
+const gdexamTopics = [
+  {name:"言语理解与表达",desc:"选词填空、片段阅读、语句排序",tip:"先通读全句，排除最不可能的选项，再回到语境验证"},
+  {name:"数量关系",desc:"数字推理、数学运算",tip:"掌握代入排除法、特值法、比例法等常用技巧"},
+  {name:"判断推理",desc:"图形推理、类比推理、定义判断、逻辑判断",tip:"图形推理关注对称/旋转/叠加规律；逻辑判断画文氏图"},
+  {name:"资料分析",desc:"文字型/表格型/图形型资料分析",tip:"先看问题再回原文找数据，掌握速算技巧：首数法、特征数字法"},
+  {name:"常识判断",desc:"政治/经济/法律/历史/文化/地理/科技",tip:"广东省考常识偏重广东省情、大湾区政策、最新时政"}
+];
+const gdexamShenlun = [
+  {name:"归纳概括题",desc:"从材料中提炼要点，分类整合",tip:"答案要点要全、条理要清，用材料原文关键词"},
+  {name:"综合分析题",desc:"解释词句、评价观点、比较分析",tip:"辩证看待，既看到合理性也看到局限性"},
+  {name:"提出对策题",desc:"针对问题提出可行对策",tip:"对策要具体、可操作，紧扣材料问题"},
+  {name:"应用文写作",desc:"倡议书/通知/讲话稿/调研报告",tip:"注意格式规范，语言得体，字数控制在要求范围内"},
+  {name:"大作文",desc:"议论文写作，800-1000字",tip:"立意准确、结构清晰（总分总）、论证有力、素材新颖"}
+];
+const gdexamVideos = [
+  {title:"花生十三-公考行测（资料分析+数量关系）",desc:"B站搜索「花生十三 公考行测」，十余年一线教学，原创授课体系",link:"https://search.bilibili.com/all?keyword=花生十三 行测"},
+  {title:"公考齐麟（行测系统课）",desc:"B站搜索「公考齐麟」，小白救星，接地气讲法，做题速度火箭起飞",link:"https://search.bilibili.com/all?keyword=公考齐麟 行测"},
+  {title:"站长爱申论（申论系统课）",desc:"B站搜索「站长爱申论」，深耕申论11年，从框架到细节手把手教",link:"https://search.bilibili.com/all?keyword=站长爱申论"},
+  {title:"公考李梦娇（常识速记口诀）",desc:"B站搜索「公考李梦娇」，口诀天后，常识速记口诀88条封神",link:"https://search.bilibili.com/all?keyword=公考李梦娇 常识"},
+  {title:"灰兔数量（数量关系秒杀）",desc:"B站搜索「灰兔数量」，独创速算技巧，不动笔就能算答案",link:"https://search.bilibili.com/all?keyword=灰兔数量"}
+];
+
+function genGdexam() {
+  const t = gdexamTopics[today.getDate() % gdexamTopics.length];
+  const s = gdexamShenlun[today.getDate() % gdexamShenlun.length];
+  const v = gdexamVideos[today.getDate() % gdexamVideos.length];
+  // 练习题数据
+  const quiz = gdexamQuizzes[today.getDate() % gdexamQuizzes.length];
+  return `
+    <div class="card" id="sub-gdexam-xingce">
+      <div class="card-row"><div class="card-left"><div class="card-icon b">📊</div><div><div class="card-title">行测每日一练：${t.name}</div><div class="card-sub">${t.desc}</div></div></div><div class="card-check" data-sub="gdexam-xingce"></div></div>
+      <div class="card-content">
+        <div class="highlight">💡 <strong>解题技巧：</strong>${t.tip}</div>
+        <p style="margin-top:8px"><strong>今日任务：</strong></p>
+        <ul>
+          <li>完成 ${t.name} 专项练习 <strong>10 题</strong>（限时 15 分钟）</li>
+          <li>做错的题目记录到错题本，标注错误原因</li>
+          <li>复盘：总结这类题型的常见陷阱和解题套路</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" id="sub-gdexam-quiz">
+      <div class="card-row"><div class="card-left"><div class="card-icon b">📝</div><div><div class="card-title">今日练习：${quiz.subject} — ${quiz.title}</div><div class="card-sub">点击「显示答案」查看解析</div></div></div><div class="card-check" data-sub="gdexam-quiz"></div></div>
+      <div class="card-content">
+        <div class="practice-box">
+          <div style="font-size:15px;font-weight:600;color:var(--g800);line-height:1.8">${quiz.question.replace(/\n/g,'<br>')}</div>
+          ${quiz.options ? `<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">${quiz.options.map((o,i)=>`<div style="font-size:14px;color:var(--g600)"><strong>${String.fromCharCode(65+i)}.</strong> ${o}</div>`).join('')}</div>` : ''}
+        </div>
+        <div style="margin-top:8px">
+          <button class="btn btn-refresh" onclick="event.stopPropagation();const a=this.nextElementSibling;a.style.display=a.style.display==='none'?'block':'none';this.textContent=a.style.display==='none'?'💡 显示答案':'🫣 隐藏答案'">💡 显示答案</button>
+          <div style="display:none;margin-top:10px;background:#f0fdf4;border-left:3px solid var(--green);padding:12px 14px;border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:13px;color:var(--g700);line-height:1.8">
+            <strong>✅ 正确答案：</strong>${quiz.answer}<br>
+            <strong>📖 解析：</strong>${quiz.explanation}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="sub-gdexam-shenlun">
+      <div class="card-row"><div class="card-left"><div class="card-icon a">✍️</div><div><div class="card-title">申论每日一练：${s.name}</div><div class="card-sub">${s.desc}</div></div></div><div class="card-check" data-sub="gdexam-shenlun"></div></div>
+      <div class="card-content">
+        <div class="highlight">💡 <strong>答题技巧：</strong>${s.tip}</div>
+        <p style="margin-top:8px"><strong>今日任务：</strong></p>
+        <ul>
+          <li>找一道 ${s.name} 的真题/模拟题练习（限时 20 分钟）</li>
+          <li>对照参考答案，分析要点的遗漏和表述差距</li>
+          <li>摘抄优秀表达和规范用语到积累本</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" id="sub-gdexam-video">
+      <div class="card-row"><div class="card-left"><div class="card-icon b">🎬</div><div><div class="card-title">今日推荐UP主：${v.title}</div><div class="card-sub">${v.desc}</div></div></div><div class="card-check" data-sub="gdexam-video"></div></div>
+      <div class="card-content">
+        <div style="background:linear-gradient(135deg,var(--p50),#fff);border:1.5px dashed var(--p200);border-radius:var(--r-md);padding:14px;text-align:center">
+          <div style="font-size:32px;margin-bottom:8px">🎥</div>
+          <div style="font-size:15px;font-weight:600;color:var(--p700);margin-bottom:4px">${v.title}</div>
+          <div style="font-size:12px;color:var(--g500);margin-bottom:12px">${v.desc}</div>
+          <a href="${v.link}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 20px;background:var(--p600);color:#fff;border-radius:20px;text-decoration:none;font-size:13px;font-weight:600">🔍 在B站搜索此UP主</a>
+        </div>
+        <p style="font-size:12px;color:var(--g400);margin-top:8px">📌 推荐B站免费公考UP主：花生十三、公考齐麟、站长爱申论、李梦娇、灰兔数量、李铁106、公考忠政</p>
+      </div>
+    </div>
+    <div class="card" id="sub-gdexam-review">
+      <div class="card-row"><div class="card-left"><div class="card-icon b">📋</div><div><div class="card-title">每日复盘 & 资源</div><div class="card-sub">坚持复盘是提分的关键</div></div></div><div class="card-check" data-sub="gdexam-review"></div></div>
+      <div class="card-content">
+        <ul>
+          <li><strong>错题复盘：</strong>回顾昨天做错的题目，重新做一遍确认掌握</li>
+          <li><strong>时政积累：</strong>阅读今日时政热点（见左侧「时政新闻」模块）</li>
+          <li><strong>素材积累：</strong>摘抄 1-2 个优秀申论素材/金句</li>
+        </ul>
+        <div class="highlight">📌 <strong>备考资源：</strong><br>
+          • <a class="news-link" href="http://www.gdgkw.org.cn/category/60_1.html" target="_blank" rel="noopener">广东公务员考试网 每日练习</a><br>
+          • <a class="news-link" href="https://gd.huatu.com/gwy/ziliao/" target="_blank" rel="noopener">华图教育 备考资料</a><br>
+          • <a class="news-link" href="https://gd.offcn.com/html/guangdonggongwuyuan/kaoshitiku/" target="_blank" rel="noopener">中公教育 题库</a><br>
+          • <a class="news-link" href="https://www.gwy.com/gdgwy/bkzl/" target="_blank" rel="noopener">公务员考试网 备考资料</a>
+        </div>
+      </div>
+    </div>`;
+}
+
+// 广东省考真题/模拟题题库
+const gdexamQuizzes = [
+  {
+    subject:"言语理解", title:"选词填空",
+    question:"粤港澳大湾区建设是广东发展的重大______，必须牢牢把握这一历史机遇，推动广东经济______发展。",
+    options:["A. 契机  跨越式","B. 机会  稳步式","C. 机遇  高质量","D. 时刻  快速"],
+    answer:"C",
+    explanation:"第一空「契机」和「机遇」均可，「时刻」不恰当；第二空结合广东省政府工作报告高频表述「高质量发展」，且「高质量」与「重大机遇」搭配更正式规范。"
+  },
+  {
+    subject:"数量关系", title:"数字推理",
+    question:"数列：2, 6, 12, 20, 30, ( )\n请选出括号中应填的数字。",
+    options:["A. 38","B. 40","C. 42","D. 44"],
+    answer:"C",
+    explanation:"规律：2=1×2, 6=2×3, 12=3×4, 20=4×5, 30=5×6，第n项 = n×(n+1)，所以第6项 = 6×7 = 42。"
+  },
+  {
+    subject:"判断推理", title:"逻辑判断",
+    question:"如果某人是广东省考考生，那么他必须参加行测考试。\n由此可以推出：",
+    options:["A. 参加行测考试的都是广东省考考生","B. 不参加行测考试的一定不是广东省考考生","C. 不是广东省考考生的都不需要参加行测考试","D. 需要参加行测考试的一定是广东省考考生"],
+    answer:"B",
+    explanation:"原命题「A→B」等价于逆否命题「¬B→¬A」。原命题：广东省考考生→参加行测。逆否命题：不参加行测→不是广东省考考生。选项B正确。A/D犯了肯定后件的逻辑错误。"
+  },
+  {
+    subject:"资料分析", title:"增长率计算",
+    question:"2024年广东省GDP为14.2万亿元，2025年为15.3万亿元。\n2025年广东省GDP同比增长率最接近：",
+    options:["A. 6.5%","B. 7.7%","C. 8.5%","D. 9.2%"],
+    answer:"B",
+    explanation:"增长率 = (15.3-14.2)÷14.2×100% = 1.1÷14.2×100% ≈ 7.75%，最接近B选项7.7%。速算技巧：1.1÷14≈0.0786→7.86%，用首数法快速锁定。"
+  },
+  {
+    subject:"常识判断", title:"广东省情",
+    question:"以下关于粤港澳大湾区的说法，正确的是：",
+    options:["A. 粤港澳大湾区包括9个城市","B. 粤港澳大湾区不包括澳门","C. 粤港澳大湾区包括广东9市+香港+澳门","D. 粤港澳大湾区仅包含珠三角6市"],
+    answer:"C",
+    explanation:"粤港澳大湾区包括广东省广州、深圳、珠海、佛山、惠州、东莞、中山、江门、肇庆9市，以及香港特别行政区和澳门特别行政区，即「9+2」城市群格局。"
+  },
+  {
+    subject:"言语理解", title:"片段阅读",
+    question:"「数字政府建设是推动治理现代化的重要抓手。广东在全国率先推出'粤省事'移动政务服务平台，实现超2000项政务服务事项'指尖办'，大大提升了行政效率和群众满意度。」\n这段文字主要说明：",
+    options:["A. 广东政务服务水平全国领先","B. 数字政府建设提升了治理效能","C. '粤省事'是最成功的政务平台","D. 群众满意度是政务服务的核心指标"],
+    answer:"B",
+    explanation:"文段第一句是中心句，提出'数字政府建设推动治理现代化'的观点；后面以广东'粤省事'为例证。A以偏概全，C过度推断，D偏离主题。"
+  },
+  {
+    subject:"数量关系", title:"数学运算",
+    question:"某单位组织省考备考，购买行测教材每本48元、申论教材每本36元，共买20本花费792元。问行测教材买了多少本？",
+    options:["A. 8本","B. 10本","C. 12本","D. 14本"],
+    answer:"C",
+    explanation:"设行测x本，申论(20-x)本。48x+36(20-x)=792 → 48x+720-36x=792 → 12x=72 → x=12。行测12本、申论8本。"
+  }
+];
+
+// ============ 记账小达人 ============
+// 默认支出分类（可自定义）
+const defaultExpenseCategories = [
+  {name:"餐饮美食",icon:"🍜",budget:60},
+  {name:"交通出行",icon:"🚇",budget:20},
+  {name:"购物消费",icon:"🛒",budget:50},
+  {name:"生活缴费",icon:"💡",budget:30},
+  {name:"娱乐休闲",icon:"🎮",budget:25},
+  {name:"学习成长",icon:"📚",budget:15}
+];
+// 默认收入分类
+const defaultIncomeCategories = [
+  {name:"工资收入",icon:"💼"},
+  {name:"兼职外快",icon:"💻"},
+  {name:"投资收益",icon:"📈"},
+  {name:"红包礼金",icon:"🧧"},
+  {name:"退款返利",icon:"↩️"}
+];
+
+// 自定义分类存储在 localStorage
+function getExpenseCategories() {
+  const key = 'ohaha_expense_cats';
+  let cats = JSON.parse(localStorage.getItem(key) || 'null');
+  if (!cats || !Array.isArray(cats) || cats.length===0) {
+    cats = JSON.parse(JSON.stringify(defaultExpenseCategories));
+    localStorage.setItem(key, JSON.stringify(cats));
+  }
+  return cats;
+}
+function getIncomeCategories() {
+  const key = 'ohaha_income_cats';
+  let cats = JSON.parse(localStorage.getItem(key) || 'null');
+  if (!cats || !Array.isArray(cats) || cats.length===0) {
+    cats = JSON.parse(JSON.stringify(defaultIncomeCategories));
+    localStorage.setItem(key, JSON.stringify(cats));
+  }
+  return cats;
+}
+
+const acctTips = [
+  "记账的核心不是省，而是知道钱花在哪了。先记一个月，再做预算。",
+  "用「先记账后消费」的习惯替代「先消费后记账」，控制力更强。",
+  "每月初设定分类预算，超支时立即预警，及时调整消费节奏。",
+  "固定支出（房租/话费）和可变支出（餐饮/娱乐）分开记录，更好分析。",
+  "周末花10分钟复盘一周消费，找出「拿铁因子」（不经意的小额支出）。",
+  "坚持记账3个月后，你会对自己的消费结构有清晰认知。",
+  "记账App推荐：鲨鱼记账、随手记、MoneyWiz、Notion记账模板。"
+];
+
+function genAccounting() {
+  const tip = acctTips[today.getDate() % acctTips.length];
+  const expCats = getExpenseCategories();
+  const incCats = getIncomeCategories();
+  return `
+    <div class="card" id="sub-acct-record">
+      <div class="card-row"><div class="card-left"><div class="card-icon g">💰</div><div><div class="card-title">今日收支记录</div><div class="card-sub">每笔都记，积少成多</div></div></div><div class="card-check" data-sub="acct-record"></div></div>
+      <div class="card-content">
+        <!-- 支出分类 -->
+        <p style="margin-bottom:6px;font-size:13px;font-weight:600;color:var(--g700)">📤 <span style="color:var(--red)">支出</span> — 点击分类记录</p>
+        <div id="acct-expense-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px">
+          ${expCats.map(c=>`<div style="text-align:center;padding:10px 6px;border:1.5px solid var(--g200);border-radius:var(--r-md);cursor:pointer;transition:all var(--t)" onmouseover="this.style.borderColor='#fca5a5';this.style.background='#fef2f2'" onmouseout="this.style.borderColor='var(--g200)';this.style.background='#fff'" onclick="addAcctRecord('${c.name}','${c.icon}',${c.budget||0},'expense')"><div style="font-size:24px">${c.icon}</div><div style="font-size:12px;color:var(--g600);margin-top:4px">${c.name}</div>${c.budget?`<div style="font-size:11px;color:var(--g400)">预算¥${c.budget}</div>`:''}</div>`).join('')}
+        </div>
+
+        <!-- 收入分类 -->
+        <p style="margin-bottom:6px;font-size:13px;font-weight:600;color:var(--g700);margin-top:12px">📥 <span style="color:var(--green)">收入</span> — 点击分类记录</p>
+        <div id="acct-income-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+          ${incCats.map(c=>`<div style="text-align:center;padding:10px 6px;border:1.5px solid var(--g200);border-radius:var(--r-md);cursor:pointer;transition:all var(--t)" onmouseover="this.style.borderColor='#86efac';this.style.background='#f0fdf4'" onmouseout="this.style.borderColor='var(--g200)';this.style.background='#fff'" onclick="addAcctRecord('${c.name}','${c.icon}',0,'income')"><div style="font-size:24px">${c.icon}</div><div style="font-size:12px;color:var(--g600);margin-top:4px">${c.name}</div></div>`).join('')}
+        </div>
+
+        <!-- 快捷操作行 -->
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <button class="btn btn-refresh" style="font-size:12px;padding:6px 12px" onclick="event.stopPropagation();addCustomRecord('expense')">✏️ 自定义支出</button>
+          <button class="btn btn-refresh" style="font-size:12px;padding:6px 12px" onclick="event.stopPropagation();addCustomRecord('income')">✏️ 自定义收入</button>
+          <button class="btn btn-refresh" style="font-size:12px;padding:6px 12px" onclick="event.stopPropagation();manageCategories()">⚙️ 管理分类</button>
+        </div>
+
+        <!-- 记录列表 -->
+        <div id="acct-records" style="min-height:40px"></div>
+
+        <!-- 汇总 -->
+        <div id="acct-summary" style="display:none;border-radius:var(--r-md);padding:12px;margin-top:10px;background:var(--g50)">
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span>📤 今日支出</span><span id="acct-expense-total" style="font-weight:700;color:var(--red)">¥0</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:4px"><span>📥 今日收入</span><span id="acct-income-total" style="font-weight:700;color:var(--green)">¥0</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--g200)"><span>📊 今日结余</span><span id="acct-net" style="font-weight:700;color:var(--p700)">¥0</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:4px"><span>预算剩余</span><span id="acct-remain" style="font-weight:600;color:var(--green)">¥0</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="sub-acct-tip">
+      <div class="card-row"><div class="card-left"><div class="card-icon g">💡</div><div><div class="card-title">今日记账小贴士</div><div class="card-sub">每天一个理财小知识</div></div></div><div class="card-check" data-sub="acct-tip"></div></div>
+      <div class="card-content"><div class="highlight">💡 ${tip}</div></div>
+    </div>
+    <div class="card" id="sub-acct-review">
+      <div class="card-row"><div class="card-left"><div class="card-icon g">📊</div><div><div class="card-title">每日财务复盘</div><div class="card-sub">回顾今日收支，调整明天预算</div></div></div><div class="card-check" data-sub="acct-review"></div></div>
+      <div class="card-content">
+        <ul>
+          <li>今日哪些消费是<strong>必需的</strong>？哪些是<strong>冲动消费</strong>？</li>
+          <li>有没有可以节省的地方？明天如何调整？</li>
+          <li>收入是否达到预期？有没有增加收入的机会？</li>
+        </ul>
+      </div>
+    </div>`;
+}
+
+// ============ 记账逻辑 ============
+function addAcctRecord(category, icon, budget, type) {
+  const label = type === 'income' ? '收入' : '支出';
+  const amount = prompt('【' + icon + ' ' + category + '】\n输入' + label + '金额（元）：', '');
+  if (amount === null || amount === '') return;
+  const num = parseFloat(amount);
+  if (isNaN(num) || num <= 0) { alert('请输入有效金额'); return; }
+  saveAcctRecord(category, icon, num, type);
+}
+
+function addCustomRecord(type) {
+  const label = type === 'income' ? '收入' : '支出';
+  const cat = prompt('输入' + label + '项目名称：\n例如：' + (type==='income'?'稿费':'医疗'), '');
+  if (!cat || !cat.trim()) return;
+  const icon = prompt('输入一个emoji图标：\n例如：✈️ 🏥 🎁', type==='income'?'💰':'💸');
+  const amount = prompt('输入金额（元）：', '');
+  if (amount === null || amount === '') return;
+  const num = parseFloat(amount);
+  if (isNaN(num) || num <= 0) { alert('请输入有效金额'); return; }
+  saveAcctRecord(cat.trim(), (icon||'📌').trim(), num, type);
+}
+
+function saveAcctRecord(category, icon, amount, type) {
+  const key = 'acct_' + today.toISOString().slice(0,10);
+  let records = JSON.parse(localStorage.getItem(key) || '[]');
+  records.push({category, icon, amount, type, time: new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})});
+  localStorage.setItem(key, JSON.stringify(records));
+  renderAcctRecords();
+}
+
+function renderAcctRecords() {
+  const key = 'acct_' + today.toISOString().slice(0,10);
+  let records = JSON.parse(localStorage.getItem(key) || '[]');
+  const el = document.getElementById('acct-records');
+  const sumEl = document.getElementById('acct-summary');
+  if (!el) return;
+  if (records.length === 0) {
+    el.innerHTML = '<div style="text-align:center;color:var(--g400);font-size:13px;padding:8px">还没有记录，点击上方分类开始记账 📝</div>';
+    if(sumEl) sumEl.style.display = 'none';
+    return;
+  }
+  let expTotal = 0, incTotal = 0;
+  el.innerHTML = records.map((r,i) => {
+    if (r.type === 'income') incTotal += r.amount;
+    else expTotal += r.amount;
+    const isIncome = r.type === 'income';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--g100)">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:18px">${r.icon}</span>
+        <span style="font-size:13px;color:var(--g700)">${r.category}</span>
+        <span style="font-size:11px;color:var(--g400)">${r.time}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:14px;font-weight:600;color:${isIncome?'var(--green)':'var(--red)'}">${isIncome?'+':'-'}¥${r.amount.toFixed(2)}</span>
+        <button onclick="delAcctRecord(${i})" style="background:none;border:none;color:var(--g400);cursor:pointer;font-size:14px;padding:2px">✕</button>
+      </div></div>`;
+  }).join('');
+
+  const totalBudget = getExpenseCategories().reduce((s,c)=>s+(c.budget||0),0);
+  const remain = totalBudget - expTotal;
+  if(sumEl) {
+    sumEl.style.display = 'block';
+    document.getElementById('acct-expense-total').textContent = '¥' + expTotal.toFixed(2);
+    document.getElementById('acct-income-total').textContent = '¥' + incTotal.toFixed(2);
+    const net = incTotal - expTotal;
+    const netEl = document.getElementById('acct-net');
+    netEl.textContent = (net>=0?'+':'') + '¥' + net.toFixed(2);
+    netEl.style.color = net >= 0 ? 'var(--green)' : 'var(--red)';
+    const remainEl = document.getElementById('acct-remain');
+    remainEl.textContent = '¥' + remain.toFixed(2);
+    remainEl.style.color = remain >= 0 ? 'var(--green)' : 'var(--red)';
+  }
+}
+
+function delAcctRecord(idx) {
+  const key = 'acct_' + today.toISOString().slice(0,10);
+  let records = JSON.parse(localStorage.getItem(key) || '[]');
+  records.splice(idx, 1);
+  localStorage.setItem(key, JSON.stringify(records));
+  renderAcctRecords();
+}
+
+// 管理分类弹窗
+function manageCategories() {
+  const expCats = getExpenseCategories();
+  const incCats = getIncomeCategories();
+  let html = '<div style="max-height:60vh;overflow-y:auto">';
+
+  html += '<h4 style="margin-bottom:8px;color:var(--red)">📤 支出分类</h4>';
+  expCats.forEach((c,i) => {
+    html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px;border:1px solid var(--g100);border-radius:var(--r-sm);margin-bottom:4px">
+      <span>${c.icon} ${c.name} <span style="font-size:11px;color:var(--g400)">预算¥${c.budget||0}</span></span>
+      <div style="display:flex;gap:4px">
+        <button onclick="event.stopPropagation();editCategory('expense',${i})" style="font-size:11px;padding:2px 8px;background:var(--p50);border:1px solid var(--p200);border-radius:4px;cursor:pointer;color:var(--p600)">编辑</button>
+        <button onclick="event.stopPropagation();deleteCategory('expense',${i})" style="font-size:11px;padding:2px 8px;background:#fef2f2;border:1px solid #fecaca;border-radius:4px;cursor:pointer;color:var(--red)">删除</button>
+      </div></div>`;
+  });
+
+  html += '<h4 style="margin:12px 0 8px;color:var(--green)">📥 收入分类</h4>';
+  incCats.forEach((c,i) => {
+    html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px;border:1px solid var(--g100);border-radius:var(--r-sm);margin-bottom:4px">
+      <span>${c.icon} ${c.name}</span>
+      <div style="display:flex;gap:4px">
+        <button onclick="event.stopPropagation();editCategory('income',${i})" style="font-size:11px;padding:2px 8px;background:var(--p50);border:1px solid var(--p200);border-radius:4px;cursor:pointer;color:var(--p600)">编辑</button>
+        <button onclick="event.stopPropagation();deleteCategory('income',${i})" style="font-size:11px;padding:2px 8px;background:#fef2f2;border:1px solid #fecaca;border-radius:4px;cursor:pointer;color:var(--red)">删除</button>
+      </div></div>`;
+  });
+
+  html += '</div>';
+  html += `<div style="margin-top:12px;display:flex;gap:8px">
+    <button onclick="event.stopPropagation();addNewCategory('expense')" style="flex:1;padding:8px;background:#fef2f2;border:1px dashed #fca5a5;border-radius:var(--r-sm);cursor:pointer;font-size:13px;color:var(--red)">+ 新增支出分类</button>
+    <button onclick="event.stopPropagation();addNewCategory('income')" style="flex:1;padding:8px;background:#f0fdf4;border:1px dashed #86efac;border-radius:var(--r-sm);cursor:pointer;font-size:13px;color:var(--green)">+ 新增收入分类</button>
+  </div>`;
+
+  const dlg = document.createElement('div');
+  dlg.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;display:flex;align-items:center;justify-content:center';
+  dlg.innerHTML = `<div style="background:#fff;border-radius:var(--r-lg);padding:20px;width:90%;max-width:420px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="font-size:17px;color:var(--g900)">⚙️ 管理分类</h3>
+      <button id="acct-close-dlg" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--g400)">✕</button>
+    </div>
+    ${html}
+  </div>`;
+  document.body.appendChild(dlg);
+  dlg.querySelector('#acct-close-dlg').onclick = () => { dlg.remove(); renderAcctPage(); };
+  dlg.onclick = (e) => { if(e.target===dlg){dlg.remove();renderAcctPage();} };
+}
+
+function addNewCategory(type) {
+  const label = type === 'income' ? '收入' : '支出';
+  const name = prompt('输入新' + label + '分类名称：', '');
+  if (!name || !name.trim()) return;
+  const icon = prompt('输入emoji图标：', type==='income'?'💰':'💸');
+  const key = type === 'income' ? 'ohaha_income_cats' : 'ohaha_expense_cats';
+  let cats = type === 'income' ? getIncomeCategories() : getExpenseCategories();
+  if (type === 'expense') {
+    const budget = parseFloat(prompt('输入每日预算（元）：', '30'));
+    cats.push({name:name.trim(), icon:(icon||'📌').trim(), budget: isNaN(budget)?30:budget});
+  } else {
+    cats.push({name:name.trim(), icon:(icon||'💰').trim()});
+  }
+  localStorage.setItem(key, JSON.stringify(cats));
+  // 关闭弹窗并刷新
+  document.querySelectorAll('[id^="acct-close-dlg"]').forEach(b=>b.closest('div[style*="fixed"]')?.remove());
+  renderAcctPage();
+}
+
+function editCategory(type, idx) {
+  const cats = type === 'income' ? getIncomeCategories() : getExpenseCategories();
+  const cat = cats[idx];
+  const name = prompt('修改分类名称：', cat.name);
+  if (!name || !name.trim()) return;
+  const icon = prompt('修改emoji图标：', cat.icon);
+  const key = type === 'income' ? 'ohaha_income_cats' : 'ohaha_expense_cats';
+  cat.name = name.trim();
+  cat.icon = (icon||cat.icon).trim();
+  if (type === 'expense') {
+    const budget = parseFloat(prompt('修改每日预算（元）：', cat.budget||30));
+    cat.budget = isNaN(budget) ? (cat.budget||30) : budget;
+  }
+  localStorage.setItem(key, JSON.stringify(cats));
+  document.querySelectorAll('[id^="acct-close-dlg"]').forEach(b=>b.closest('div[style*="fixed"]')?.remove());
+  renderAcctPage();
+}
+
+function deleteCategory(type, idx) {
+  const cats = type === 'income' ? getIncomeCategories() : getExpenseCategories();
+  if (cats.length <= 1) { alert('至少保留一个分类！'); return; }
+  if (!confirm('确定删除「' + cats[idx].name + '」分类吗？\n已有记录不受影响。')) return;
+  cats.splice(idx, 1);
+  const key = type === 'income' ? 'ohaha_income_cats' : 'ohaha_expense_cats';
+  localStorage.setItem(key, JSON.stringify(cats));
+  document.querySelectorAll('[id^="acct-close-dlg"]').forEach(b=>b.closest('div[style*="fixed"]')?.remove());
+  renderAcctPage();
+}
+
+// 刷新记账页面（管理分类后重新渲染）
+function renderAcctPage() {
+  if (currentIdx === 6) {
+    renderContent();
+    setTimeout(renderAcctRecords, 100);
+  }
+}
+
+const contentGens = [genSpeaking, genListening, genImprov, genVideo, genNews, genGdexam, genAccounting];
+
+// ============ 渲染 ============
+function renderSidebar() {
+  const nav = document.getElementById('sideNav');
+  nav.innerHTML = tasks.map((t,i) => {
+    const done = taskState[t.id] === true;
+    return `<div class="nav-item ${i===currentIdx?'active':''}" data-idx="${i}"><div class="nav-icon">${t.icon}</div><span class="nav-label">${t.title}</span><div class="nav-check ${done?'done':''}">${done?'✓':''}</div></div>`;
+  }).join('');
+  nav.querySelectorAll('.nav-item').forEach(el=>el.addEventListener('click',()=>switchTask(parseInt(el.dataset.idx))));
+  updateProgress();
+}
+
+function renderContent() {
+  const t = tasks[currentIdx];
+  document.getElementById('pageTitle').textContent = t.title;
+  document.getElementById('pageDesc').textContent = t.desc;
+  document.getElementById('contentArea').innerHTML = contentGens[currentIdx]();
+  const done = taskState[t.id] === true;
+  const btn = document.getElementById('doneBtn');
+  btn.textContent = done ? '↩️ 取消完成' : '✅ 标记完成';
+  btn.className = 'btn btn-done' + (done ? ' undo' : '');
+  document.querySelectorAll('.card-check').forEach(el=>{
+    const sub=el.dataset.sub;
+    if(sub&&taskState[sub]){el.classList.add('checked');el.textContent='✓';el.closest('.card')?.classList.add('done');}
+    el.addEventListener('click',function(e){e.stopPropagation();if(this.dataset.sub)toggleSubTask(this.dataset.sub);});
+  });
+  updateProgress();
+  document.getElementById('contentArea').scrollTop = 0;
+}
+
+function switchTask(i){stopSpeech();currentIdx=i;renderSidebar();renderContent();if(i===6)setTimeout(renderAcctRecords,100);if(window.innerWidth<=768)closeSidebar();}
+function toggleSubTask(subId){taskState[subId]=!taskState[subId];const t=tasks[currentIdx];const checks=document.querySelectorAll('.card-check.checked');taskState[t.id]=checks.length>=document.querySelectorAll('.card-check').length;saveState();renderContent();renderSidebar();}
+function toggleCurrentTask(){const t=tasks[currentIdx];if(taskState[t.id]){document.querySelectorAll('.card-check').forEach(el=>{if(el.dataset.sub)taskState[el.dataset.sub]=false;});taskState[t.id]=false;}else{document.querySelectorAll('.card-check').forEach(el=>{if(el.dataset.sub)taskState[el.dataset.sub]=true;});taskState[t.id]=true;}saveState();renderContent();renderSidebar();}
+function updateProgress(){const done=tasks.filter(t=>taskState[t.id]).length;document.getElementById('progressText').textContent=done+'/'+tasks.length;document.getElementById('progressFill').style.width=(done/tasks.length*100)+'%';}
+function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(taskState));}
+function refreshContent(){stopSpeech();renderContent();if(currentIdx===6)setTimeout(renderAcctRecords,100);}
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('show');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+
+document.getElementById('menuBtn').addEventListener('click',()=>{document.getElementById('sidebar').classList.contains('open')?closeSidebar():openSidebar();});
+document.getElementById('overlay').addEventListener('click',closeSidebar);
+document.getElementById('doneBtn').addEventListener('click',toggleCurrentTask);
+document.getElementById('refreshBtn').addEventListener('click',refreshContent);
+document.addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='7')switchTask(parseInt(e.key)-1);});
+window.addEventListener('resize',()=>{if(window.innerWidth>768)closeSidebar();});
+
+renderSidebar();renderContent();setTimeout(renderAcctRecords,100);
+
+// ============ 播客播放器系统 ============
+
+// 播客 RSS Feed 映射表（用于获取最新 mp3 音频）
+const podcastRssFeeds = {
+  "BBC 6 Minute English": "https://podcasts.files.bbci.co.uk/p02pc9tn.rss",
+  "BBC Global News Podcast": "https://podcasts.files.bbci.co.uk/p02nq0gn.rss",
+  "The English We Speak (BBC)": "https://podcasts.files.bbci.co.uk/p02pc9zn.rss",
+  "All Ears English": "https://feeds.megaphone.fm/allearsenglish",
+};
+
+// 缓存：避免重复请求 RSS
+const rssCache = {};
+
+// 通过 RSS feed 获取最新一集 mp3 链接
+async function fetchRssAudio(podcastName) {
+  const feedUrl = Object.entries(podcastRssFeeds).find(([k]) => podcastName.includes(k))?.[1];
+  if (!feedUrl) return null;
+  
+  // 检查缓存（5分钟过期）
+  const now = Date.now();
+  if (rssCache[feedUrl] && (now - rssCache[feedUrl].ts) < 300000) {
+    return rssCache[feedUrl].url;
+  }
+  
+  try {
+    // 尝试多个 CORS 代理
+    let resp;
+    const proxies = [
+      `https://corsproxy.io/?${encodeURIComponent(feedUrl)}`,
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}`,
+    ];
+    for (const proxyUrl of proxies) {
+      try {
+        resp = await fetch(proxyUrl, { signal: AbortSignal.timeout(8000) });
+        if (resp.ok) break;
+      } catch(e) { continue; }
+    }
+    if (!resp || !resp.ok) return null;
+    const text = await resp.text();
+    
+    // 从 RSS XML 中提取第一个 <enclosure> 的 url
+    const match = text.match(/<enclosure[^>]*url="([^"]*\.mp3[^"]*)"/i);
+    if (match) {
+      const mp3Url = match[1];
+      rssCache[feedUrl] = { url: mp3Url, ts: now };
+      return mp3Url;
+    }
+    return null;
+  } catch(e) {
+    console.log('RSS fetch failed:', e);
+    return null;
+  }
+}
+
+// 打开播客播放器
+async function openPodcastPlayer(xiaoyuzhouUrl, feiyanUrl, podcastName, podcastDesc, playerContainerId) {
+  const container = document.getElementById(playerContainerId);
+  if (!container) return;
+  
+  // 显示加载状态
+  container.innerHTML = '<div style="padding:12px;text-align:center;color:var(--g400);font-size:13px">⏳ 正在获取最新播客音频...</div>';
+  
+  // 尝试从 RSS feed 获取 mp3
+  const mp3Url = await fetchRssAudio(podcastName);
+  
+  if (mp3Url) {
+    // 使用 HTML5 Audio 播放器
+    container.innerHTML = `
+      <div style="background:var(--p50);border:1px solid var(--p200);border-radius:var(--r-md);padding:12px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <span style="font-size:20px">🎧</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:600;color:var(--p700);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${podcastName} — 最新一集</div>
+            <div style="font-size:11px;color:var(--g500)">正在播放 RSS 最新音频</div>
+          </div>
+        </div>
+        <audio controls style="width:100%;height:36px;border-radius:8px" autoplay>
+          <source src="${mp3Url}" type="audio/mpeg">
+          您的浏览器不支持音频播放。
+        </audio>
+        <div style="margin-top:8px;font-size:11px;color:var(--g400);text-align:center">
+          💡 如无法播放，请点击下方「打开播客页面」在新标签页收听
+        </div>
+      </div>`;
+  } else {
+    // 没有 RSS mp3，尝试 iframe 嵌入小宇宙/飞岩播客
+    let embedHtml = '';
+    
+    if (xiaoyuzhouUrl) {
+      // 小宇宙不支持直接 iframe，改为大按钮提示
+      embedHtml = `
+        <div style="background:var(--p50);border:1px solid var(--p200);border-radius:var(--r-md);padding:14px;text-align:center">
+          <div style="font-size:28px;margin-bottom:8px">🎙️</div>
+          <div style="font-size:14px;font-weight:600;color:var(--p700);margin-bottom:4px">${podcastName}</div>
+          <div style="font-size:12px;color:var(--g500);margin-bottom:12px">${podcastDesc}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+            <a href="${xiaoyuzhouUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:10px 24px;background:linear-gradient(135deg,#07c160,#06ad56);color:#fff;border-radius:24px;text-decoration:none;font-size:13px;font-weight:600">
+              <span style="font-size:16px">🟢</span> 小宇宙收听
+            </a>
+            <a href="${feiyanUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:10px 24px;background:var(--p600);color:#fff;border-radius:24px;text-decoration:none;font-size:13px;font-weight:600">
+              <span style="font-size:16px">🎧</span> 飞岩播客收听
+            </a>
+          </div>
+          <div style="margin-top:10px;font-size:11px;color:var(--g400)">点击按钮将在新标签页打开播客页面，即可一键播放</div>
+        </div>`;
+    } else if (feiyanUrl) {
+      embedHtml = `
+        <div style="background:var(--p50);border:1px solid var(--p200);border-radius:var(--r-md);padding:14px;text-align:center">
+          <div style="font-size:28px;margin-bottom:8px">🎙️</div>
+          <div style="font-size:14px;font-weight:600;color:var(--p700);margin-bottom:4px">${podcastName}</div>
+          <div style="font-size:12px;color:var(--g500);margin-bottom:12px">${podcastDesc}</div>
+          <a href="${feiyanUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:10px 24px;background:var(--p600);color:#fff;border-radius:24px;text-decoration:none;font-size:13px;font-weight:600">
+            <span style="font-size:16px">🎧</span> 飞岩播客收听
+          </a>
+          <div style="margin-top:10px;font-size:11px;color:var(--g400)">点击按钮将在新标签页打开播客页面，即可一键播放</div>
+        </div>`;
+    }
+    
+    container.innerHTML = embedHtml;
+  }
+}
+
+
+// ============ Service Worker 注册 ============
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').then(reg => {
+      console.log('SW registered:', reg.scope);
+      
+      // 监听 SW 更新
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            // 新版本可用，提示用户刷新
+            const toast = document.createElement('div');
+            toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--p700);color:#fff;padding:12px 24px;border-radius:30px;font-size:14px;font-weight:600;z-index:9999;box-shadow:0 8px 24px rgba(124,58,237,0.4);cursor:pointer;animation:slideUp 0.3s ease';
+            toast.textContent = '🔄 有新版本可用，点击刷新';
+            toast.onclick = () => { newWorker.postMessage({action:'skipWaiting'}); window.location.reload(); };
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 8000);
+          }
+        });
+      });
+    }).catch(err => console.log('SW registration failed:', err));
+  });
+}
+
+// ============ 每日更新提示 ============
+(function checkDailyUpdate() {
+  const todayKey = 'ohaha_last_visit_date';
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const lastVisit = localStorage.getItem(todayKey);
+  
+  if (lastVisit && lastVisit !== todayStr) {
+    // 新的一天！显示更新提示
+    setTimeout(() => {
+      const toast = document.createElement('div');
+      toast.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;padding:10px 24px;border-radius:30px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 8px 24px rgba(34,197,94,0.4);animation:slideDown 0.4s ease;white-space:nowrap';
+      toast.textContent = '✨ 新的一天！今日内容已自动更新';
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.5s';
+        setTimeout(() => toast.remove(), 500);
+      }, 3000);
+    }, 500);
+  }
+  
+  localStorage.setItem(todayKey, todayStr);
+})();
+
+// 每日更新动画
+const styleSheet = document.createElement('style');
+styleSheet.textContent = `
+  @keyframes slideUp { from{opacity:0;transform:translateX(-50%) translateY(20px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+  @keyframes slideDown { from{opacity:0;transform:translateX(-50%) translateY(-20px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+`;
+document.head.appendChild(styleSheet);
+
+</script>
+</body>
+</html>
