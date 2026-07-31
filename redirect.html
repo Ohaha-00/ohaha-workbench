@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7c3aed">
+<title>Ohaha 工作台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:linear-gradient(135deg,#7c3aed,#9333ea);height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:-apple-system,sans-serif}
+.loader{font-size:40px;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.text{margin-top:16px;font-size:16px;font-weight:600}
+.sub{margin-top:6px;font-size:13px;opacity:.7}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:none;display:none;background:#fff}
+.error{display:none;margin-top:20px;font-size:13px;text-align:center;padding:0 30px;line-height:1.8;opacity:.8}
+.error a{color:#fbbf24;text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="loading">
+<div class="loader">⚡</div>
+<div class="text">Ohaha 工作台加载中…</div>
+<div class="sub">每日学习 · 每日进步</div>
+<div id="error" class="error">加载失败，请尝试备用链接：<br><a href="javascript:retry()">🔄 点击重试</a></div>
+</div>
+<iframe id="frame" sandbox="allow-scripts allow-same-origin allow-forms allow-modals"></iframe>
+<script>
+var sources=[
+'https://ohaha-00.github.io/ohaha-workbench/',
+'https://cdn.jsdelivr.net/gh/Ohaha-00/ohaha-workbench@master/index.html'
+];
+var idx=0;
+function tryLoad(){
+if(idx>=sources.length){document.getElementById('error').style.display='block';return;}
+var url=sources[idx];
+var frame=document.getElementById('frame');
+var loading=document.getElementById('loading');
+var timeout=setTimeout(function(){idx++;tryLoad();},8000);
+frame.onload=function(){clearTimeout(timeout);frame.style.display='block';loading.style.display='none';};
+frame.onerror=function(){clearTimeout(timeout);idx++;tryLoad();};
+frame.src=url;
+}
+function retry(){idx=0;document.getElementById('error').style.display='none';document.getElementById('loading').style.display='flex';tryLoad();}
+tryLoad();
+</script>
+</body>
+</html>
